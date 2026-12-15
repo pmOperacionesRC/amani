@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3b57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Bitácora Torre Amani</title>
+<style>
+  :root{--azul:#1f3b57;--azul2:#2d5a85;--verde:#1b7a3a;--verdeC:#e3f4e8;--rojo:#b3261e;--rojoC:#fde8e6;--ambar:#8a5a00;--ambarC:#fff3d6;--gris:#5f6b76;--linea:#d7dde3;--fondo:#f3f5f7}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--fondo);color:#111;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #top{position:sticky;top:0;z-index:5}
+  header{background:var(--azul);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+  header h1{font-size:19px;margin:0}
+  header .sub{font-size:14px;opacity:.85}
+  header .fila{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .linkbtn{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:6px 10px;font-size:14px}
+  #estado{font-size:14px;padding:6px 16px;background:#e8eef4;border-bottom:1px solid var(--linea)}
+  #estado.pend{background:var(--ambarC);color:var(--ambar)}
+  #estado:empty{display:none}
+  #estado.err{background:var(--rojoC);color:var(--rojo)}
+  main{padding:12px 12px 120px;max-width:720px;margin:0 auto}
+  .card{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px;margin-bottom:10px}
+  .tarea{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .tarea .h{font-weight:700;min-width:52px;font-variant-numeric:tabular-nums}
+  .tarea .n{font-weight:600}
+  .tarea .m{font-size:14px;color:var(--gris)}
+  .tarea.hecha{background:var(--verdeC);border-color:#a8d5b5}
+  .tarea.falla{background:var(--rojoC);border-color:#f0b4ae}
+  .tarea.nohecha{background:#eceff1}
+  .chip{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:#e8eef4;color:var(--azul);margin:4px 4px 0 0}
+  .chip.r{background:var(--rojo);color:#fff}.chip.v{background:var(--verde);color:#fff}.chip.a{background:var(--ambarC);color:var(--ambar)}
+  .btn{display:block;width:100%;min-height:52px;border:0;border-radius:12px;font:600 18px system-ui,sans-serif;padding:12px;margin:8px 0;cursor:pointer}
+  .btn.p{background:var(--azul);color:#fff}.btn.ok{background:var(--verde);color:#fff}.btn.mal{background:var(--rojo);color:#fff}
+  .btn.s{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+  .btn:disabled{opacity:.5}
+  h2{font-size:18px;margin:18px 4px 8px;color:var(--azul)}
+  h3{font-size:16px;margin:0 0 6px}
+  .punto{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:12px;margin-bottom:8px}
+  .punto.fuera{border:2px solid var(--rojo);background:#fffafa}
+  .punto.okp{border-color:#a8d5b5}
+  .punto .lbl{font-weight:600}
+  .punto .hint{font-size:14px;color:var(--gris);margin:2px 0 8px}
+  .punto .acc{font-size:14px;color:var(--rojo);font-weight:600;margin-top:6px}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input[type=text],input[type=time],input[type=password],textarea,input[type=number]{font:inherit;font-size:20px;padding:10px 12px;border:2px solid #b9c3cc;border-radius:10px;background:#fff;min-height:52px}
+  input.num{width:140px;text-align:right}
+  input.f3{width:92px;text-align:right}
+  textarea{width:100%;font-size:17px;min-height:70px}
+  .u{font-size:16px;color:var(--gris)}
+  .seg{min-width:56px;min-height:52px;border:2px solid #b9c3cc;border-radius:10px;background:#fff;font:600 19px system-ui,sans-serif;padding:0 12px;cursor:pointer}
+  .seg.on{background:var(--azul);border-color:var(--azul);color:#fff}
+  .seg.on.malo{background:var(--rojo);border-color:var(--rojo)}
+  .seg.na{font-size:15px}
+  .foto{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .foto img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--linea)}
+  .fotobtn{min-height:48px;border:2px dashed var(--azul2);background:#fff;color:var(--azul2);border-radius:10px;padding:0 14px;font:600 16px system-ui,sans-serif}
+  .pin{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:10px auto}
+  .pin button{min-height:64px;font:600 26px system-ui,sans-serif;border-radius:12px;border:2px solid #b9c3cc;background:#fff}
+  .pinv{text-align:center;font-size:32px;letter-spacing:14px;min-height:44px}
+  .tabs{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+  .tabs button{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:600 15px system-ui,sans-serif}
+  .tabs button.on{background:var(--azul);color:#fff}
+  .aviso{background:var(--ambarC);color:#5a3b00;border-radius:12px;padding:12px;margin-bottom:10px;font-size:15px}
+  .aviso.r{background:var(--rojoC);color:var(--rojo);font-weight:600}
+  .pie{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linea);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:6}
+  .pie .in{max-width:720px;margin:0 auto}
+  .pie .btn{margin:0}
+  .faltan{font-size:14px;color:var(--rojo);text-align:center;margin-bottom:6px}
+  #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;max-width:90%;display:none;z-index:9;text-align:center}
+  .vacio{text-align:center;color:var(--gris);padding:30px 10px}
+  .peq{font-size:14px;color:var(--gris)}
+</style>
+</head>
+<body>
+<div id="top"><header id="hdr"></header><div id="estado"></div></div>
+<main id="app"><div class="vacio">Cargando…</div></main>
+<div id="pie"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const VERSION = '1.0';
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2 = n => String(n).padStart(2, '0');
+const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const horaAhora = () => { const d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+/* ---------- Parámetros del enlace de instalación ---------- */
+(function () {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('api')) {
+    localStorage.setItem('amani.api', qs.get('api'));
+    localStorage.setItem('amani.modo', qs.get('modo') || '');
+    localStorage.setItem('amani.k', qs.get('k') || '');
+  }
+  if (location.search) history.replaceState(null, '', location.pathname);
+})();
+
+/* ---------- Almacenamiento local (IndexedDB) ---------- */
+const db = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('amani', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('kv'); d.createObjectStore('outbox', { keyPath: 'id' }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  const tx = (store, mode, fn) => open().then(d => new Promise((res, rej) => {
+    const t = d.transaction(store, mode); const req = fn(t.objectStore(store));
+    t.oncomplete = () => res(req ? req.result : undefined);
+    t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  }));
+  return {
+    get: k => tx('kv', 'readonly', s => s.get(k)),
+    set: (k, v) => tx('kv', 'readwrite', s => s.put(v, k)),
+    del: k => tx('kv', 'readwrite', s => s.delete(k)),
+    put: o => tx('outbox', 'readwrite', s => s.put(o)),
+    all: () => tx('outbox', 'readonly', s => s.getAll()),
+    rm: id => tx('outbox', 'readwrite', s => s.delete(id)),
+    count: () => tx('outbox', 'readonly', s => s.count())
+  };
+})();
+
+/* ---------- Lógica compartida con el servidor ---------- */
+const LETRAS_DIA = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+const isoAUtc = iso => { const p = String(iso).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
+function semanaDe(fechaISO, lunes1ISO) {
+  const f = isoAUtc(fechaISO), base = isoAUtc(lunes1ISO);
+  const dia = (new Date(f).getUTCDay() + 6) % 7;
+  return Math.floor((f - dia * 86400000 - base) / (7 * 86400000)) + 1;
+}
+function tareasDelDia(fechaISO, tareas, lunes1ISO) {
+  const letra = LETRAS_DIA[new Date(isoAUtc(fechaISO)).getUTCDay()];
+  const sem = semanaDe(fechaISO, lunes1ISO);
+  return tareas.filter(t => {
+    if (t.dias.indexOf(letra) < 0) return false;
+    const iv = Math.max(1, t.intervalo || 1);
+    return (((sem - (t.inicio || 1)) % iv) + iv) % iv === 0;
+  }).sort((a, b) => a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0);
+}
+function evaluar(d, valor, na) {
+  if (na) return 'N/A';
+  if (valor === undefined || valor === null || String(valor).trim() === '') return 'VACÍO';
+  const num = v => parseFloat(String(v).replace(',', '.'));
+  const fuera = v => {
+    if (isNaN(v)) return false;
+    if (d.min !== null && d.min !== undefined && d.min !== '' && v < d.min) return true;
+    if (d.max !== null && d.max !== undefined && d.max !== '' && v > d.max) return true;
+    return false;
+  };
+  if (d.tipo === 'numero') { const v = num(valor); if (isNaN(v)) return 'VACÍO'; return fuera(v) ? 'FUERA DE RANGO' : 'OK'; }
+  if (d.tipo === 'fases3') {
+    const partes = String(valor).split('/').map(num);
+    if (partes.length !== 3 || partes.some(isNaN)) return 'VACÍO';
+    return partes.some(fuera) ? 'FUERA DE RANGO' : 'OK';
+  }
+  if (d.tipo === 'check' || d.tipo === 'opcion') {
+    const ok = d.ok && d.ok.length ? d.ok : (d.tipo === 'check' ? ['✓', 'N/A'] : []);
+    if (!ok.length) return 'OK';
+    return ok.indexOf(String(valor)) >= 0 ? 'OK' : 'FUERA DE RANGO';
+  }
+  return 'OK';
+}
+
+/* ---------- Estado ---------- */
+const S = {
+  api: localStorage.getItem('amani.api') || '',
+  modo: localStorage.getItem('amani.modo') || '',
+  k: localStorage.getItem('amani.k') || '',
+  cfg: null, cfgFecha: 0, persona: null, vista: 'hoy', filtro: 'Todas',
+  tarea: null, bor: null, hechas: {}, pend: 0, ultimo: '', error: '', fecha: hoyISO()
+};
+const NOM_REG = { 'R-01': 'R-01 · Hidráulico', 'R-02': 'R-02 · Seguridad diaria', 'R-03': 'R-03 · Pruebas de emergencia', 'R-04': 'R-04 · Amperaje de bombas', 'R-05': 'R-05 · Extintores', 'R-06': 'R-06 · Gabinetes y válvulas', 'R-07': 'R-07 · Subestación y tableros', 'ANX': 'Bitácora de albercas' };
+const NOM_SEC = { 'R-01:A1': 'Cisternas y cárcamos', 'R-01:A5': 'Tinacos', 'R-01:LL': 'Llenado manual', 'R-02:A2': 'Contra incendio y planta', 'R-02:A5': 'Gas LP', 'R-03:MB': 'Motobomba diésel', 'R-03:PL': 'Planta: inspección semanal', 'R-03:PC': 'Planta: prueba con carga', 'ANX:AP': 'Apertura', 'ANX:SL': 'Segunda lectura', 'ANX:FQ': 'Filtros y químicos', 'ANX:RL': 'Retrolavado' };
+
+/* ---------- Red ---------- */
+async function pedir(url, opciones, ms) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms || 20000);
+  try { const r = await fetch(url, Object.assign({ signal: ctl.signal, redirect: 'follow' }, opciones || {})); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function refrescarConfig() {
+  try {
+    const c = await pedir(S.api + (S.api.indexOf('?') >= 0 ? '&' : '?') + 'accion=config', {}, 20000);
+    if (!c || !c.ok) throw new Error((c && c.error) || 'Respuesta inválida');
+    S.cfg = c; S.cfgFecha = Date.now();
+    await db.set('cfg', c); await db.set('cfgFecha', S.cfgFecha);
+    if (S.persona) {
+      const p = c.personal.find(x => x.nombre === S.persona.nombre);
+      if (!p || p.h !== S.persona.h) { S.persona = null; await db.del('persona'); if (S.vista !== 'tarea' && S.vista !== 'hallazgo') { S.vista = 'login'; render(); } }
+    }
+    return true;
+  } catch (e) { return false; }
+}
+let enviando = false;
+async function sincronizar() {
+  if (enviando || !S.api) return;
+  enviando = true;
+  try {
+    const items = (await db.all()).sort((a, b) => a.creado < b.creado ? -1 : 1);
+    for (const it of items) {
+      let r;
+      try { r = await pedir(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'enviar', envio: it.envio }) }, 45000); }
+      catch (e) { S.error = 'sin-senal'; break; }
+      if (r && r.ok) { await db.rm(it.id); S.ultimo = horaAhora(); S.error = ''; }
+      else { it.intentos = (it.intentos || 0) + 1; it.error = (r && r.error) || 'Error'; await db.put(it); S.error = it.error; }
+    }
+    if (!S.error && Date.now() - S.cfgFecha > 10 * 60000) await refrescarConfig();
+  } finally {
+    enviando = false;
+    S.pend = await db.count();
+    pintarEstado();
+  }
+}
+function pintarEstado() {
+  const el = $('#estado');
+  if (!S.api || !S.cfg) { el.textContent = ''; el.className = ''; return; }
+  if (S.pend > 0) {
+    el.className = S.error && S.error !== 'sin-senal' ? 'err' : 'pend';
+    el.textContent = S.error === 'sin-senal' || !navigator.onLine
+      ? '📵 Sin señal · ' + S.pend + (S.pend === 1 ? ' registro guardado' : ' registros guardados') + ' en el teléfono. Se envían solos al haber señal.'
+      : S.error ? '⚠️ ' + S.pend + ' por enviar. Error: ' + S.error : '⏳ Enviando ' + S.pend + '…';
+  } else {
+    el.className = '';
+    el.textContent = '✅ Todo enviado' + (S.ultimo ? ' · último envío ' + S.ultimo : '');
+  }
+}
+
+/* ---------- Utilidades de UI ---------- */
+let toastT;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 3500); }
+async function sha256(txt) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function comprimir(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const f = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.6));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('No se pudo leer la foto')); };
+    img.src = url;
+  });
+}
+let borT;
+function guardarBorrador() { clearTimeout(borT); borT = setTimeout(() => db.set('borrador', S.bor), 300); }
+const puntosDe = forms => forms.flatMap(f => { const [r, s] = f.split(':'); return S.cfg.puntos.filter(p => p.reg === r && p.sec === s); });
+const def = id => S.cfg.puntos.find(p => p.id === id);
+function fechaLarga() { const t = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+
+/* ---------- Encabezado y pie ---------- */
+function header(titulo, sub, derecha) {
+  $('#hdr').innerHTML = '<div class="fila"><div><h1>' + esc(titulo) + '</h1><div class="sub">' + esc(sub || '') + '</div></div>' + (derecha || '') + '</div>';
+}
+function pie(html) { $('#pie').innerHTML = html ? '<div class="pie"><div class="in">' + html + '</div></div>' : ''; }
+
+/* ---------- Vistas ---------- */
+function render() {
+  pintarEstado();
+  if (!S.api) return vistaSinApi();
+  if (!S.cfg) return vistaSinConfig();
+  if (S.modo === 'vigilancia') return vistaVigilancia();
+  if (!S.persona) return vistaLogin();
+  if (S.vista === 'tarea' && S.tarea) return vistaTarea();
+  if (S.vista === 'hallazgo') return vistaHallazgo();
+  return vistaHoy();
+}
+
+function vistaSinApi() {
+  header('Bitácora Torre Amani', 'Falta el enlace de instalación');
+  pie('');
+  app.innerHTML = '<div class="card"><h3>Abre el enlace de instalación</h3><p>Esta app se configura abriendo el enlace que te mandó el PM. Si lo tienes, pégalo aquí:</p>' +
+    '<input type="text" id="enl" style="width:100%" placeholder="https://…"><button class="btn p" data-a="enlace">Configurar</button></div>';
+}
+function vistaSinConfig() {
+  header('Bitácora Torre Amani', 'Primera carga');
+  pie('');
+  app.innerHTML = '<div class="card"><h3>Necesito señal una sola vez</h3><p>La primera vez la app descarga tareas y puntos de control. Después funciona sin señal.</p><button class="btn p" data-a="reintentar">Reintentar</button></div>';
+}
+
+let pinTmp = '', pinPersona = null;
+function vistaLogin() {
+  header(S.cfg.condominio, 'Bitácora de mantenimiento');
+  pie('');
+  if (!pinPersona) {
+    const ps = S.cfg.personal.filter(p => p.rol !== 'Vigilancia');
+    app.innerHTML = '<h2>¿Quién eres?</h2>' + ps.map((p, i) => '<button class="btn s" data-a="persona" data-i="' + i + '">' + esc(p.nombre) + '</button>').join('');
+    return;
+  }
+  app.innerHTML = '<h2>Hola, ' + esc(pinPersona.nombre) + '</h2><p style="text-align:center">Escribe tu PIN</p><div class="pinv">' + '•'.repeat(pinTmp.length) + '&nbsp;</div><div class="pin">' +
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '←', '0', 'OK'].map(k => '<button data-a="pin" data-k="' + k + '">' + k + '</button>').join('') +
+    '</div><button class="btn s" data-a="otraPersona">Cambiar de persona</button>';
+}
+
+function estadoTarea(t) { return S.hechas[t.id]; }
+function vistaHoy() {
+  const fecha = hoyISO();
+  const rol = S.persona.rol;
+  header(S.cfg.condominio + ' · ' + S.persona.nombre, fechaLarga(), '<button class="linkbtn" data-a="salir">Salir</button>');
+  let lista = tareasDelDia(fecha, S.cfg.tareas, S.cfg.lunes1);
+  let tabs = '';
+  if (rol === 'PM') {
+    const opciones = ['Todas', 'Op1', 'Op2', 'Vigilancia'];
+    tabs = '<div class="tabs">' + opciones.map(o => '<button class="' + (S.filtro === o ? 'on' : '') + '" data-a="filtro" data-f="' + o + '">' + o + '</button>').join('') + '</div>';
+    if (S.filtro !== 'Todas') lista = lista.filter(t => t.resp === S.filtro);
+  } else {
+    lista = lista.filter(t => t.resp === rol);
+  }
+  const ahora = horaAhora();
+  let html = '';
+  if (S.bor && S.bor.fecha === fecha && S.bor.tareaId) {
+    const t = S.cfg.tareas.find(x => x.id === S.bor.tareaId);
+    if (t) html += '<div class="aviso">Tienes una captura sin terminar: <b>' + esc(t.nombre) + '</b>. <button class="btn s" data-a="abrir" data-id="' + t.id + '">Continuar</button></div>';
+  }
+  html += tabs;
+  const hechas = lista.filter(estadoTarea).length;
+  html += '<p class="peq" style="margin:4px">' + hechas + ' de ' + lista.length + ' tareas registradas hoy</p>';
+  if (!lista.length) html += '<div class="vacio">No hay tareas programadas para hoy.</div>';
+  html += lista.map(t => {
+    const e = estadoTarea(t);
+    const cls = e ? (e.res === 'Con falla' ? 'falla' : e.res === 'No realizada' ? 'nohecha' : 'hecha') : '';
+    const chips = (t.forms.length ? [...new Set(t.forms.map(f => f.split(':')[0]))].map(r => '<span class="chip">' + esc(r === 'ANX' ? 'Albercas' : r) + '</span>').join('') : '<span class="chip">Sin formato</span>') +
+      (e ? '<span class="chip ' + (cls === 'hecha' ? 'v' : cls === 'falla' ? 'r' : '') + '">' + esc(e.res) + ' ' + esc(e.hora) + '</span>' : (t.hora < ahora ? '<span class="chip a">Pendiente</span>' : '')) +
+      (rol === 'PM' ? '<span class="chip">' + esc(t.resp) + '</span>' : '');
+    return '<button class="card tarea ' + cls + '" data-a="abrir" data-id="' + t.id + '"><div class="h">' + esc(t.hora) + '</div><div><div class="n">' + esc(t.nombre) + '</div><div class="m">' + (t.dur ? t.dur + ' min' : '') + '</div>' + chips + '</div></button>';
+  }).join('');
+  html += '<p class="peq" style="text-align:center;margin-top:18px">Abre la app con señal al iniciar el día. Lo que captures sin señal se guarda en el teléfono.<br>App ' + VERSION + ' · datos del ' + esc((S.cfg.generado || '').replace('T', ' ').slice(0, 16)) + '</p>';
+  app.innerHTML = html;
+  pie('<button class="btn mal" data-a="hallazgo">⚠️ Reportar falla o hallazgo</button>');
+}
+
+function nuevoBorrador(t) {
+  return { tareaId: t.id, fecha: hoyISO(), lect: {}, nota: '', foto: '', res: '' };
+}
+function vistaTarea() {
+  const t = S.tarea;
+  const pts = puntosDe(t.forms);
+  header(t.nombre, t.hora + (t.dur ? ' · ' + t.dur + ' min' : ''), '<button class="linkbtn" data-a="volver">Volver</button>');
+  let html = '';
+  if (t.instr) html += '<div class="aviso">' + esc(t.instr) + '</div>';
+  const e = S.hechas[t.id];
+  if (e) html += '<div class="aviso">Ya registraste esta tarea hoy a las ' + esc(e.hora) + ' (' + esc(e.res) + '). Si guardas de nuevo se envía otro registro.</div>';
+  if (pts.length) {
+    let ult = '';
+    t.forms.forEach(f => {
+      const [r, s] = f.split(':');
+      const ps = S.cfg.puntos.filter(p => p.reg === r && p.sec === s);
+      if (!ps.length) return;
+      html += '<h2>' + esc((NOM_REG[r] || r) + (NOM_SEC[f] ? ' · ' + NOM_SEC[f] : '')) + '</h2>';
+      html += ps.map(htmlPunto).join('');
+    });
+    html += '<h2>Comentario general (opcional)</h2><textarea data-nota="_g" placeholder="Algo más que deba saber el PM">' + esc(S.bor.nota) + '</textarea>';
+    app.innerHTML = html;
+    pintarPie();
+  } else {
+    html += '<div class="card"><h3>¿Cómo quedó?</h3>' +
+      '<button class="btn ok" data-a="res" data-r="Realizada">✓ Realizada sin novedad</button>' +
+      '<button class="btn ' + (S.bor.res === 'Con falla' ? 'mal' : 's') + '" data-a="res" data-r="Con falla">Realizada, encontré una falla</button>' +
+      '<button class="btn ' + (S.bor.res === 'No realizada' ? 'mal' : 's') + '" data-a="res" data-r="No realizada">No se pudo realizar</button></div>';
+    if (S.bor.res === 'Con falla' || S.bor.res === 'No realizada') {
+      html += '<div class="card"><h3>' + (S.bor.res === 'Con falla' ? '¿Qué falla encontraste y dónde?' : '¿Por qué no se pudo?') + '</h3><textarea data-nota="_g">' + esc(S.bor.nota) + '</textarea>' + htmlFoto('_t', S.bor.foto) + '</div>';
+    }
+    app.innerHTML = html;
+    pie(S.bor.res === 'Con falla' || S.bor.res === 'No realizada' ? '<button class="btn p" data-a="guardar">Guardar</button>' : '');
+  }
+}
+function htmlPunto(d) {
+  const l = S.bor.lect[d.id] || {};
+  const est = evaluar(d, l.valor, l.na);
+  const cls = est === 'FUERA DE RANGO' ? 'fuera' : (est === 'OK' || est === 'N/A') ? 'okp' : '';
+  const hint = [d.rango, d.unidad && d.tipo !== 'check' && d.tipo !== 'opcion' ? d.unidad : ''].filter(Boolean).join(' · ');
+  return '<div class="punto ' + cls + '" id="p-' + esc(d.id) + '"><div class="lbl">' + esc(d.nombre) + '</div><div class="hint">' + esc(d.id) + (hint ? ' · ' + esc(hint) : '') + '</div><div class="ctl">' + htmlCtl(d, l) + '</div><div class="extra">' + htmlExtra(d, l, est) + '</div></div>';
+}
+function htmlCtl(d, l) {
+  const na = '<button class="seg na ' + (l.na ? 'on' : '') + '" data-a="na" data-id="' + esc(d.id) + '">N/A</button>';
+  if (d.tipo === 'numero') return '<input class="num" type="text" inputmode="decimal" data-v="' + esc(d.id) + '" value="' + esc(l.na ? '' : (l.valor || '')) + '"' + (l.na ? ' disabled' : '') + '><span class="u">' + esc(d.unidad) + '</span>' + na;
+  if (d.tipo === 'fases3') {
+    const v = String(l.valor || '').split('/');
+    return ['L1', 'L2', 'L3'].map((f, i) => '<label class="u">' + f + ' <input class="f3" type="text" inputmode="decimal" data-f3="' + esc(d.id) + '" data-i="' + i + '" value="' + esc(l.na ? '' : (v[i] || '')) + '"' + (l.na ? ' disabled' : '') + '></label>').join('') + na;
+  }
+  if (d.tipo === 'check' || d.tipo === 'opcion') {
+    const ops = d.opciones && d.opciones.length ? d.opciones : ['✓', 'X', 'N/A'];
+    const ok = d.ok && d.ok.length ? d.ok : ['✓', 'N/A'];
+    return ops.map(o => '<button class="seg ' + (o === 'N/A' ? 'na ' : '') + (l.valor === o ? 'on ' : '') + (ok.indexOf(o) < 0 ? 'malo' : '') + '" data-a="op" data-id="' + esc(d.id) + '" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('');
+  }
+  if (d.tipo === 'hora') return '<input type="time" data-v="' + esc(d.id) + '" value="' + esc(l.valor || '') + '"><button class="seg" data-a="ahora" data-id="' + esc(d.id) + '">Ahora</button>' + na;
+  return '<textarea data-v="' + esc(d.id) + '">' + esc(l.valor || '') + '</textarea>';
+}
+function htmlExtra(d, l, est) {
+  if (est !== 'FUERA DE RANGO') return '';
+  return (d.accion ? '<div class="acc">→ ' + esc(d.accion) + '</div>' : '') +
+    '<textarea data-nota="' + esc(d.id) + '" placeholder="Obligatorio: qué viste y qué hiciste">' + esc(l.nota || '') + '</textarea>' + htmlFoto(d.id, l.foto);
+}
+function htmlFoto(id, foto) {
+  return '<div class="foto">' + (foto ? '<img src="' + foto + '" alt="Foto"><button class="seg" data-a="quitarFoto" data-id="' + esc(id) + '">Quitar</button>' :
+    '<label class="fotobtn" style="display:flex;align-items:center">📷 Agregar foto<input type="file" accept="image/*" capture="environment" data-foto="' + esc(id) + '" style="display:none"></label>') + '</div>';
+}
+function repintarPunto(id) {
+  const d = def(id); const el = document.getElementById('p-' + id); if (!d || !el) return;
+  const l = S.bor.lect[id] || {}; const est = evaluar(d, l.valor, l.na);
+  el.className = 'punto ' + (est === 'FUERA DE RANGO' ? 'fuera' : (est === 'OK' || est === 'N/A') ? 'okp' : '');
+  el.querySelector('.extra').innerHTML = htmlExtra(d, l, est);
+}
+function repintarCtl(id) {
+  const d = def(id); const el = document.getElementById('p-' + id); if (!d || !el) return;
+  el.querySelector('.ctl').innerHTML = htmlCtl(d, S.bor.lect[id] || {});
+  repintarPunto(id);
+}
+function faltantes() {
+  const pts = puntosDe(S.tarea.forms);
+  let vacios = 0, sinNota = 0, fuera = 0;
+  pts.forEach(d => {
+    const l = S.bor.lect[d.id] || {}; const est = evaluar(d, l.valor, l.na);
+    if (est === 'VACÍO') vacios++;
+    if (est === 'FUERA DE RANGO') { fuera++; if (!String(l.nota || '').trim()) sinNota++; }
+  });
+  return { vacios, sinNota, fuera, total: pts.length };
+}
+function pintarPie() {
+  if ((S.vista !== 'tarea' && S.modo !== 'vigilancia') || !S.tarea || !S.tarea.forms.length) return;
+  const f = faltantes();
+  const msg = f.vacios ? 'Faltan ' + f.vacios + ' de ' + f.total + ' lecturas (usa N/A si no aplica)' : f.sinNota ? 'Escribe una nota en ' + f.sinNota + (f.sinNota === 1 ? ' lectura fuera de rango' : ' lecturas fuera de rango') : '';
+  pie((msg ? '<div class="faltan">' + esc(msg) + '</div>' : '') + '<button class="btn ' + (f.fuera ? 'mal' : 'ok') + '" data-a="guardar"' + (msg ? ' disabled' : '') + '>' + (f.fuera ? 'Guardar con ' + f.fuera + (f.fuera === 1 ? ' falla' : ' fallas') : 'Guardar') + '</button>');
+}
+
+function vistaHallazgo() {
+  header('Reportar falla o hallazgo', fechaLarga(), '<button class="linkbtn" data-a="volver">Volver</button>');
+  const h = S.bor;
+  const pr = ['Riesgo inmediato', 'Alta', 'Normal'];
+  app.innerHTML = (h.prioridad === 'Riesgo inmediato' ? '<div class="aviso r">Si es olor a gas, alarma contra incendio, o una planta o bomba que no arranca: avisa al PM por teléfono AHORA. Si no hay señal, sal del cuarto para llamar. Este reporte se enviará solo al recuperar señal.</div>' : '') +
+    '<div class="card"><h3>Equipo o ubicación</h3><input type="text" style="width:100%" data-h="equipo" value="' + esc(h.equipo || '') + '" placeholder="Ej. PE-013 motobomba, azotea, piso 7"></div>' +
+    '<div class="card"><h3>¿Qué encontraste?</h3><textarea data-h="descripcion">' + esc(h.descripcion || '') + '</textarea>' + htmlFoto('_h', h.foto) + '</div>' +
+    '<div class="card"><h3>Prioridad</h3><div class="ctl">' + pr.map(p => '<button class="seg ' + (h.prioridad === p ? 'on ' : '') + (p === 'Riesgo inmediato' ? 'malo' : '') + '" data-a="prio" data-p="' + p + '">' + p + '</button>').join('') + '</div></div>';
+  const listo = String(h.equipo || '').trim() && String(h.descripcion || '').trim() && h.prioridad;
+  pie('<button class="btn mal" data-a="guardarH"' + (listo ? '' : ' disabled') + '>Enviar reporte</button>');
+}
+
+function vistaVigilancia() {
+  const t = S.cfg.tareas.find(x => x.resp === 'Vigilancia') || { id: 'VIG', nombre: 'Segunda lectura de alberca', hora: '', dur: 0, forms: ['ANX:SL'], instr: '' };
+  S.tarea = t;
+  if (!S.bor || S.bor.tareaId !== t.id || S.bor.fecha !== hoyISO()) S.bor = nuevoBorrador(t);
+  const nombre = localStorage.getItem('amani.vig') || '';
+  header('Vigilancia · ' + S.cfg.condominio, t.nombre);
+  let html = '<div class="card"><h3>Tu nombre</h3><input type="text" style="width:100%" id="vnom" value="' + esc(nombre) + '"></div>';
+  html += puntosDe(t.forms).map(htmlPunto).join('');
+  html += '<p class="peq">Si el pH o el cloro salen de rango, la app te pide una nota y avisa al PM.</p>';
+  app.innerHTML = html;
+  pintarPie();
+}
+
+/* ---------- Acciones ---------- */
+async function guardarTarea() {
+  const t = S.tarea; const b = S.bor;
+  const lect = puntosDe(t.forms).map(d => { const l = b.lect[d.id] || {}; return { id: d.id, valor: l.na ? '' : (l.valor === undefined ? '' : l.valor), na: !!l.na, nota: l.nota || '', foto: l.foto || '' }; });
+  const fuera = puntosDe(t.forms).some(d => { const l = b.lect[d.id] || {}; return evaluar(d, l.valor, l.na) === 'FUERA DE RANGO'; });
+  const res = t.forms.length ? (fuera ? 'Con falla' : 'Realizada') : b.res;
+  let persona, h = '';
+  if (S.modo === 'vigilancia') {
+    persona = ($('#vnom') && $('#vnom').value.trim()) || 'Vigilancia';
+    localStorage.setItem('amani.vig', persona);
+  } else { persona = S.persona.nombre; h = S.persona.h; }
+  const envio = { id: uid(), tipo: 'tarea', persona, h, modo: S.modo, k: S.k, fecha: hoyISO(), hora: horaAhora(), tareaId: t.id, tareaNombre: t.nombre, resultado: res, nota: b.nota || '', foto: b.foto || '', lecturas: lect, app: VERSION };
+  await db.put({ id: envio.id, creado: Date.now(), envio });
+  S.hechas[t.id] = { res, hora: envio.hora };
+  await db.set('hechas:' + hoyISO(), S.hechas);
+  S.bor = null; await db.del('borrador');
+  S.pend = await db.count();
+  if (S.modo === 'vigilancia') { app.innerHTML = '<div class="card"><h3>✓ Lectura guardada</h3><p>Gracias, ' + esc(persona) + '. Se envía en cuanto haya señal.</p><button class="btn s" data-a="otraVig">Capturar otra lectura</button></div>'; pie(''); pintarEstado(); }
+  else { S.vista = 'hoy'; render(); }
+  toast(navigator.onLine ? 'Guardado. Enviando…' : 'Guardado en el teléfono. Se enviará al haber señal.');
+  sincronizar();
+}
+async function guardarHallazgo() {
+  const b = S.bor;
+  const envio = { id: uid(), tipo: 'hallazgo', persona: S.persona.nombre, h: S.persona.h, modo: '', fecha: hoyISO(), hora: horaAhora(), hallazgo: { equipo: b.equipo, descripcion: b.descripcion, prioridad: b.prioridad, foto: b.foto || '' }, app: VERSION };
+  await db.put({ id: envio.id, creado: Date.now(), envio });
+  S.bor = null; await db.del('borrador'); S.vista = 'hoy'; S.pend = await db.count(); render();
+  toast(navigator.onLine ? 'Reporte guardado. Enviando…' : 'Reporte guardado. Se enviará al haber señal.');
+  sincronizar();
+}
+
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const a = el.dataset.a;
+  if (a === 'enlace') { try { const u = new URL($('#enl').value.trim()); const api = u.searchParams.get('api'); if (!api) throw 0; localStorage.setItem('amani.api', api); localStorage.setItem('amani.modo', u.searchParams.get('modo') || ''); localStorage.setItem('amani.k', u.searchParams.get('k') || ''); location.reload(); } catch (e) { toast('Ese enlace no es el de instalación.'); } }
+  else if (a === 'reintentar') { toast('Conectando…'); if (await refrescarConfig()) render(); else toast('Sin conexión. Busca señal e intenta de nuevo.'); }
+  else if (a === 'persona') { pinPersona = S.cfg.personal.filter(p => p.rol !== 'Vigilancia')[+el.dataset.i]; pinTmp = ''; render(); }
+  else if (a === 'otraPersona') { pinPersona = null; pinTmp = ''; render(); }
+  else if (a === 'pin') {
+    const k = el.dataset.k;
+    if (k === '←') pinTmp = pinTmp.slice(0, -1);
+    else if (k === 'OK') {
+      const h = await sha256(S.cfg.sal + ':' + pinTmp);
+      if (h === pinPersona.h) { S.persona = pinPersona; await db.set('persona', S.persona); pinPersona = null; pinTmp = ''; S.vista = 'hoy'; render(); return; }
+      toast('PIN incorrecto'); pinTmp = '';
+    } else if (pinTmp.length < 8) pinTmp += k;
+    render();
+  }
+  else if (a === 'salir') { if (confirm('¿Cerrar sesión de ' + S.persona.nombre + '?')) { S.persona = null; await db.del('persona'); render(); } }
+  else if (a === 'filtro') { S.filtro = el.dataset.f; render(); }
+  else if (a === 'abrir') {
+    const t = S.cfg.tareas.find(x => x.id === el.dataset.id); if (!t) return;
+    S.tarea = t; if (!S.bor || S.bor.tareaId !== t.id || S.bor.fecha !== hoyISO()) S.bor = nuevoBorrador(t);
+    S.vista = 'tarea'; guardarBorrador(); render(); window.scrollTo(0, 0);
+  }
+  else if (a === 'volver') { S.vista = 'hoy'; render(); window.scrollTo(0, 0); }
+  else if (a === 'hallazgo') { S.bor = { tipo: 'hallazgo', fecha: hoyISO(), equipo: '', descripcion: '', prioridad: '', foto: '' }; S.vista = 'hallazgo'; render(); window.scrollTo(0, 0); }
+  else if (a === 'prio') { S.bor.prioridad = el.dataset.p; guardarBorrador(); render(); }
+  else if (a === 'op') { const id = el.dataset.id; S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: el.dataset.o, na: el.dataset.o === 'N/A' }); guardarBorrador(); repintarCtl(id); pintarPie(); }
+  else if (a === 'na') { const id = el.dataset.id; const l = S.bor.lect[id] || {}; S.bor.lect[id] = Object.assign({}, l, { na: !l.na }); guardarBorrador(); repintarCtl(id); pintarPie(); }
+  else if (a === 'ahora') { const id = el.dataset.id; S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: horaAhora(), na: false }); guardarBorrador(); repintarCtl(id); pintarPie(); }
+  else if (a === 'quitarFoto') { const id = el.dataset.id; if (id === '_t') { S.bor.foto = ''; render(); } else if (id === '_h') { S.bor.foto = ''; render(); } else { S.bor.lect[id].foto = ''; repintarPunto(id); } guardarBorrador(); }
+  else if (a === 'res') {
+    S.bor.res = el.dataset.r; guardarBorrador();
+    if (S.bor.res === 'Realizada') { await guardarTarea(); return; }
+    render();
+  }
+  else if (a === 'guardar') {
+    if (!S.tarea.forms.length && !String(S.bor.nota || '').trim()) { toast('Escribe qué pasó.'); return; }
+    el.disabled = true; await guardarTarea();
+  }
+  else if (a === 'guardarH') { el.disabled = true; await guardarHallazgo(); }
+  else if (a === 'otraVig') { S.bor = null; render(); }
+});
+
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (!S.bor) return;
+  if (el.dataset.v) {
+    const id = el.dataset.v; S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: el.value.trim(), na: false });
+    guardarBorrador(); repintarPunto(id); pintarPie();
+  } else if (el.dataset.f3) {
+    const id = el.dataset.f3; const ins = document.querySelectorAll('[data-f3="' + CSS.escape(id) + '"]');
+    const vals = Array.from(ins).map(i => i.value.trim());
+    S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: vals.every(v => v !== '') ? vals.join('/') : '', na: false });
+    guardarBorrador(); repintarPunto(id); pintarPie();
+  } else if (el.dataset.nota) {
+    const id = el.dataset.nota;
+    if (id === '_g') S.bor.nota = el.value; else S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { nota: el.value });
+    guardarBorrador(); pintarPie();
+    if (S.vista === 'tarea' && S.tarea && !S.tarea.forms.length) {/* sin formato: el botón ya está visible */}
+  } else if (el.dataset.h) {
+    S.bor[el.dataset.h] = el.value; guardarBorrador();
+    const b = document.querySelector('[data-a="guardarH"]');
+    if (b) b.disabled = !(String(S.bor.equipo || '').trim() && String(S.bor.descripcion || '').trim() && S.bor.prioridad);
+  }
+});
+
+document.addEventListener('change', async ev => {
+  const el = ev.target;
+  if (!el.dataset.foto || !el.files || !el.files[0]) return;
+  const id = el.dataset.foto;
+  try {
+    toast('Procesando foto…');
+    const url = await comprimir(el.files[0]);
+    if (id === '_t' || id === '_h') { S.bor.foto = url; render(); }
+    else { S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { foto: url }); repintarPunto(id); }
+    guardarBorrador();
+  } catch (e) { toast('No se pudo agregar la foto.'); }
+});
+
+window.addEventListener('online', () => { S.error = ''; sincronizar(); });
+window.addEventListener('offline', () => { S.error = 'sin-senal'; pintarEstado(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (S.fecha !== hoyISO()) { location.reload(); return; }
+  sincronizar();
+});
+
+/* ---------- Arranque ---------- */
+(async function init() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  try {
+    S.cfg = await db.get('cfg') || null;
+    S.cfgFecha = await db.get('cfgFecha') || 0;
+    S.persona = await db.get('persona') || null;
+    S.hechas = await db.get('hechas:' + hoyISO()) || {};
+    const b = await db.get('borrador');
+    S.bor = b && b.fecha === hoyISO() ? b : null;
+    S.pend = await db.count();
+  } catch (e) { toast('El teléfono no permite guardar datos. Desactiva el modo incógnito.'); }
+  if (S.api && !S.cfg) { render(); await refrescarConfig(); }
+  if (S.bor && S.bor.tipo !== 'hallazgo' && S.bor.tareaId && S.cfg) { /* se ofrece continuar desde Hoy */ }
+  render();
+  if (S.api) { sincronizar(); setInterval(sincronizar, 30000); }
+})();
+</script>
+</body>
+</html>
