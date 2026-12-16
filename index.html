@@ -71,11 +71,11 @@
   .pie .btn{margin:0}
   .faltan{font-size:14px;color:var(--rojo);text-align:center;margin-bottom:6px}
   #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;max-width:90%;display:none;z-index:9;text-align:center}
-  #cam{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column}
-  #cam video{flex:1;width:100%;object-fit:contain;background:#000}
-  #cam .bar{display:flex;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
-  #cam .bar button{flex:1;min-height:60px;border-radius:12px;border:0;font:600 19px system-ui,sans-serif}
-  #cam .tomar{background:#fff;color:#111}#cam .cancelar{background:#444;color:#fff}
+  #cam{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;background:#000;z-index:20;display:none;overflow:hidden}
+  #cam video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;background:#000}
+  #cam .bar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:10px;padding:20px 12px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.75))}
+  #cam .bar button{flex:1;min-height:64px;border-radius:14px;border:0;font:700 19px system-ui,sans-serif}
+  #cam .tomar{background:#fff;color:#111;flex:1.6}#cam .cancelar{background:rgba(60,60,60,.9);color:#fff}
   .vacio{text-align:center;color:var(--gris);padding:30px 10px}
   .peq{font-size:14px;color:var(--gris)}
 </style>
@@ -88,7 +88,7 @@
 <div id="cam"><video playsinline muted autoplay></video><div class="bar"><button class="cancelar" data-a="camCancelar">Cancelar</button><button class="tomar" data-a="camTomar">📷 Tomar foto</button></div></div>
 <script>
 'use strict';
-const VERSION = '1.2';
+const VERSION = '1.3';
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -502,6 +502,7 @@ async function guardarHallazgo() {
 
 document.addEventListener('click', async ev => {
   if (ev.target.closest('label.fotobtn')) guardarYa();
+  if (ev.target.matches('#cam video')) { tomarFoto(); return; }
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
   const a = el.dataset.a;
   if (a === 'enlace') { try { const u = new URL($('#enl').value.trim()); const api = u.searchParams.get('api'); if (!api) throw 0; localStorage.setItem('amani.api', api); localStorage.setItem('amani.modo', u.searchParams.get('modo') || ''); localStorage.setItem('amani.k', u.searchParams.get('k') || ''); location.reload(); } catch (e) { toast('Ese enlace no es el de instalación.'); } }
@@ -591,7 +592,7 @@ async function abrirCamara(id) {
     return;
   }
   const v = document.querySelector('#cam video'); v.srcObject = camStream;
-  $('#cam').style.display = 'flex';
+  $('#cam').style.display = 'block';
   try { await v.play(); } catch (e) {}
 }
 function cerrarCamara() {
