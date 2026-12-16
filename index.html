@@ -71,6 +71,11 @@
   .pie .btn{margin:0}
   .faltan{font-size:14px;color:var(--rojo);text-align:center;margin-bottom:6px}
   #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;max-width:90%;display:none;z-index:9;text-align:center}
+  #cam{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column}
+  #cam video{flex:1;width:100%;object-fit:contain;background:#000}
+  #cam .bar{display:flex;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  #cam .bar button{flex:1;min-height:60px;border-radius:12px;border:0;font:600 19px system-ui,sans-serif}
+  #cam .tomar{background:#fff;color:#111}#cam .cancelar{background:#444;color:#fff}
   .vacio{text-align:center;color:var(--gris);padding:30px 10px}
   .peq{font-size:14px;color:var(--gris)}
 </style>
@@ -80,9 +85,10 @@
 <main id="app"><div class="vacio">Cargando…</div></main>
 <div id="pie"></div>
 <div id="toast"></div>
+<div id="cam"><video playsinline muted autoplay></video><div class="bar"><button class="cancelar" data-a="camCancelar">Cancelar</button><button class="tomar" data-a="camTomar">📷 Tomar foto</button></div></div>
 <script>
 'use strict';
-const VERSION = '1.0';
+const VERSION = '1.2';
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -253,6 +259,10 @@ function comprimir(file) {
 }
 let borT;
 function guardarBorrador() { clearTimeout(borT); borT = setTimeout(() => db.set('borrador', S.bor), 300); }
+function guardarYa() { clearTimeout(borT); recordarVista(); return S.bor ? db.set('borrador', S.bor).catch(() => {}) : Promise.resolve(); }
+function recordarVista() {
+  try { localStorage.setItem('amani.vista', JSON.stringify({ vista: S.vista, tareaId: S.tarea ? S.tarea.id : '', fecha: hoyISO() })); } catch (e) {}
+}
 const puntosDe = forms => forms.flatMap(f => { const [r, s] = f.split(':'); return S.cfg.puntos.filter(p => p.reg === r && p.sec === s); });
 const def = id => S.cfg.puntos.find(p => p.id === id);
 function fechaLarga() { const t = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); }
@@ -266,6 +276,7 @@ function pie(html) { $('#pie').innerHTML = html ? '<div class="pie"><div class="
 /* ---------- Vistas ---------- */
 function render() {
   pintarEstado();
+  recordarVista();
   if (!S.api) return vistaSinApi();
   if (!S.cfg) return vistaSinConfig();
   if (S.modo === 'vigilancia') return vistaVigilancia();
@@ -358,7 +369,7 @@ function vistaTarea() {
       html += '<h2>' + esc((NOM_REG[r] || r) + (NOM_SEC[f] ? ' · ' + NOM_SEC[f] : '')) + '</h2>';
       html += ps.map(htmlPunto).join('');
     });
-    html += '<h2>Comentario general (opcional)</h2><textarea data-nota="_g" placeholder="Algo más que deba saber el PM">' + esc(S.bor.nota) + '</textarea>';
+    html += '<h2>Comentario y foto de evidencia (opcional)</h2><textarea data-nota="_g" placeholder="Algo más que deba saber el PM">' + esc(S.bor.nota) + '</textarea><div id="fotoG">' + htmlFoto('_t', S.bor.foto) + '</div>';
     app.innerHTML = html;
     pintarPie();
   } else {
@@ -402,7 +413,8 @@ function htmlExtra(d, l, est) {
 }
 function htmlFoto(id, foto) {
   return '<div class="foto">' + (foto ? '<img src="' + foto + '" alt="Foto"><button class="seg" data-a="quitarFoto" data-id="' + esc(id) + '">Quitar</button>' :
-    '<label class="fotobtn" style="display:flex;align-items:center">📷 Agregar foto<input type="file" accept="image/*" capture="environment" data-foto="' + esc(id) + '" style="display:none"></label>') + '</div>';
+    '<button class="fotobtn" data-a="camara" data-id="' + esc(id) + '">📷 Tomar foto</button>' +
+    '<label class="fotobtn" style="display:flex;align-items:center">🖼 Galería<input type="file" accept="image/*" data-foto="' + esc(id) + '" style="display:none"></label>') + '</div>';
 }
 function repintarPunto(id) {
   const d = def(id); const el = document.getElementById('p-' + id); if (!d || !el) return;
@@ -489,6 +501,7 @@ async function guardarHallazgo() {
 }
 
 document.addEventListener('click', async ev => {
+  if (ev.target.closest('label.fotobtn')) guardarYa();
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
   const a = el.dataset.a;
   if (a === 'enlace') { try { const u = new URL($('#enl').value.trim()); const api = u.searchParams.get('api'); if (!api) throw 0; localStorage.setItem('amani.api', api); localStorage.setItem('amani.modo', u.searchParams.get('modo') || ''); localStorage.setItem('amani.k', u.searchParams.get('k') || ''); location.reload(); } catch (e) { toast('Ese enlace no es el de instalación.'); } }
@@ -518,7 +531,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'op') { const id = el.dataset.id; S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: el.dataset.o, na: el.dataset.o === 'N/A' }); guardarBorrador(); repintarCtl(id); pintarPie(); }
   else if (a === 'na') { const id = el.dataset.id; const l = S.bor.lect[id] || {}; S.bor.lect[id] = Object.assign({}, l, { na: !l.na }); guardarBorrador(); repintarCtl(id); pintarPie(); }
   else if (a === 'ahora') { const id = el.dataset.id; S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: horaAhora(), na: false }); guardarBorrador(); repintarCtl(id); pintarPie(); }
-  else if (a === 'quitarFoto') { const id = el.dataset.id; if (id === '_t') { S.bor.foto = ''; render(); } else if (id === '_h') { S.bor.foto = ''; render(); } else { S.bor.lect[id].foto = ''; repintarPunto(id); } guardarBorrador(); }
+  else if (a === 'quitarFoto') { const id = el.dataset.id; if (id === '_t' && document.getElementById('fotoG')) { S.bor.foto = ''; document.getElementById('fotoG').innerHTML = htmlFoto('_t', ''); } else if (id === '_t') { S.bor.foto = ''; render(); } else if (id === '_h') { S.bor.foto = ''; render(); } else { S.bor.lect[id].foto = ''; repintarPunto(id); } guardarBorrador(); }
   else if (a === 'res') {
     S.bor.res = el.dataset.r; guardarBorrador();
     if (S.bor.res === 'Realizada') { await guardarTarea(); return; }
@@ -530,6 +543,9 @@ document.addEventListener('click', async ev => {
   }
   else if (a === 'guardarH') { el.disabled = true; await guardarHallazgo(); }
   else if (a === 'otraVig') { S.bor = null; render(); }
+  else if (a === 'camara') { await guardarYa(); abrirCamara(el.dataset.id); }
+  else if (a === 'camTomar') { tomarFoto(); }
+  else if (a === 'camCancelar') { cerrarCamara(); }
 });
 
 document.addEventListener('input', ev => {
@@ -555,6 +571,43 @@ document.addEventListener('input', ev => {
   }
 });
 
+function asignarFoto(id, url) {
+  if (!S.bor) return;
+  if (id === '_t' && document.getElementById('fotoG')) { S.bor.foto = url; document.getElementById('fotoG').innerHTML = htmlFoto('_t', url); }
+  else if (id === '_t' || id === '_h') { S.bor.foto = url; render(); }
+  else { S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { foto: url }); repintarPunto(id); }
+  db.set('borrador', S.bor);
+}
+
+/* Cámara integrada: la foto se toma dentro de la app, sin abrir la app de cámara
+   (Android cierra el navegador por falta de memoria y se perdía la foto). */
+let camStream = null, camId = null;
+async function abrirCamara(id) {
+  camId = id;
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+  } catch (e) {
+    toast('No hay permiso de cámara. Toca el candado junto a la dirección y permite la cámara, o usa Galería.');
+    return;
+  }
+  const v = document.querySelector('#cam video'); v.srcObject = camStream;
+  $('#cam').style.display = 'flex';
+  try { await v.play(); } catch (e) {}
+}
+function cerrarCamara() {
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null; $('#cam').style.display = 'none'; document.querySelector('#cam video').srcObject = null;
+}
+function tomarFoto() {
+  const v = document.querySelector('#cam video');
+  if (!v.videoWidth) { toast('La cámara aún no está lista.'); return; }
+  const f = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * f); c.height = Math.round(v.videoHeight * f);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.6);
+  cerrarCamara(); asignarFoto(camId, url); toast('Foto agregada');
+}
+
 document.addEventListener('change', async ev => {
   const el = ev.target;
   if (!el.dataset.foto || !el.files || !el.files[0]) return;
@@ -562,16 +615,16 @@ document.addEventListener('change', async ev => {
   try {
     toast('Procesando foto…');
     const url = await comprimir(el.files[0]);
-    if (id === '_t' || id === '_h') { S.bor.foto = url; render(); }
-    else { S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { foto: url }); repintarPunto(id); }
-    guardarBorrador();
-  } catch (e) { toast('No se pudo agregar la foto.'); }
+    asignarFoto(id, url);
+  } catch (e) { toast('No se pudo leer esa foto. Intenta tomarla de nuevo o elegir otra de la galería.'); }
+  el.value = '';
 });
 
 window.addEventListener('online', () => { S.error = ''; sincronizar(); });
 window.addEventListener('offline', () => { S.error = 'sin-senal'; pintarEstado(); });
+window.addEventListener('pagehide', () => { guardarYa(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
+  if (document.visibilityState !== 'visible') { guardarYa(); return; }
   if (S.fecha !== hoyISO()) { location.reload(); return; }
   sincronizar();
 });
@@ -590,7 +643,15 @@ document.addEventListener('visibilitychange', () => {
     S.pend = await db.count();
   } catch (e) { toast('El teléfono no permite guardar datos. Desactiva el modo incógnito.'); }
   if (S.api && !S.cfg) { render(); await refrescarConfig(); }
-  if (S.bor && S.bor.tipo !== 'hallazgo' && S.bor.tareaId && S.cfg) { /* se ofrece continuar desde Hoy */ }
+  try {
+    const v = JSON.parse(localStorage.getItem('amani.vista') || '{}');
+    if (v.fecha === hoyISO() && S.cfg && S.persona && S.bor) {
+      if (v.vista === 'tarea' && S.bor.tareaId === v.tareaId) {
+        const t = S.cfg.tareas.find(x => x.id === v.tareaId);
+        if (t) { S.tarea = t; S.vista = 'tarea'; }
+      } else if (v.vista === 'hallazgo' && S.bor.tipo === 'hallazgo') S.vista = 'hallazgo';
+    }
+  } catch (e) {}
   render();
   if (S.api) { sincronizar(); setInterval(sincronizar, 30000); }
 })();
