@@ -36,7 +36,8 @@
   .btn{display:block;width:100%;min-height:52px;border:0;border-radius:12px;font:600 18px system-ui,sans-serif;padding:12px;margin:8px 0;cursor:pointer}
   .btn.p{background:var(--azul);color:#fff}.btn.ok{background:var(--verde);color:#fff}.btn.mal{background:var(--rojo);color:#fff}
   .btn.s{background:#fff;color:var(--azul);border:2px solid var(--azul)}
-  .btn:disabled{opacity:.5}
+  .btn:disabled,.btn.bloq{opacity:.55}
+  .punto.marca{box-shadow:0 0 0 4px #f5a623}
   h2{font-size:18px;margin:18px 4px 8px;color:var(--azul)}
   h3{font-size:16px;margin:0 0 6px}
   .punto{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:12px;margin-bottom:8px}
@@ -75,7 +76,7 @@
   #cam video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;background:#000}
   #cam .bar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:10px;padding:20px 12px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.75))}
   #cam .bar button{flex:1;min-height:64px;border-radius:14px;border:0;font:700 19px system-ui,sans-serif}
-  #cam .tomar{background:#fff;color:#111;flex:1.6}#cam .cancelar{background:rgba(60,60,60,.9);color:#fff}
+  #cam .tomar{background:#fff;color:#111;flex:1.6}#cam .luz{flex:0 0 64px;background:rgba(60,60,60,.9);color:#fff;font-size:26px}#cam .luz.on{background:#f5c400;color:#111}#cam .cancelar{background:rgba(60,60,60,.9);color:#fff}
   .vacio{text-align:center;color:var(--gris);padding:30px 10px}
   .peq{font-size:14px;color:var(--gris)}
 </style>
@@ -85,10 +86,10 @@
 <main id="app"><div class="vacio">Cargando…</div></main>
 <div id="pie"></div>
 <div id="toast"></div>
-<div id="cam"><video playsinline muted autoplay></video><div class="bar"><button class="cancelar" data-a="camCancelar">Cancelar</button><button class="tomar" data-a="camTomar">📷 Tomar foto</button></div></div>
+<div id="cam"><video playsinline muted autoplay></video><div class="bar"><button class="cancelar" data-a="camCancelar">Cancelar</button><button class="luz" data-a="camLuz" hidden>🔦</button><button class="tomar" data-a="camTomar">📷 Tomar foto</button></div></div>
 <script>
 'use strict';
-const VERSION = '1.3';
+const VERSION = '1.4';
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -173,6 +174,15 @@ function evaluar(d, valor, na) {
   }
   return 'OK';
 }
+
+function imposible(d, l) {
+  if (!l || l.na || l.valor === undefined || String(l.valor).trim() === '') return false;
+  const nums = String(l.valor).split('/').map(v => parseFloat(String(v).replace(',', '.')));
+  if (d.tipo === 'numero' && d.unidad === '%') return nums[0] < 0 || nums[0] > 100;
+  if (d.tipo === 'numero' || d.tipo === 'fases3') return nums.some(n => n < 0);
+  return false;
+}
+const estadoUI = (d, l) => imposible(d, l) ? 'IMPOSIBLE' : evaluar(d, l.valor, l.na);
 
 /* ---------- Estado ---------- */
 const S = {
@@ -386,8 +396,8 @@ function vistaTarea() {
 }
 function htmlPunto(d) {
   const l = S.bor.lect[d.id] || {};
-  const est = evaluar(d, l.valor, l.na);
-  const cls = est === 'FUERA DE RANGO' ? 'fuera' : (est === 'OK' || est === 'N/A') ? 'okp' : '';
+  const est = estadoUI(d, l);
+  const cls = est === 'FUERA DE RANGO' || est === 'IMPOSIBLE' ? 'fuera' : (est === 'OK' || est === 'N/A') ? 'okp' : '';
   const hint = [d.rango, d.unidad && d.tipo !== 'check' && d.tipo !== 'opcion' ? d.unidad : ''].filter(Boolean).join(' · ');
   return '<div class="punto ' + cls + '" id="p-' + esc(d.id) + '"><div class="lbl">' + esc(d.nombre) + '</div><div class="hint">' + esc(d.id) + (hint ? ' · ' + esc(hint) : '') + '</div><div class="ctl">' + htmlCtl(d, l) + '</div><div class="extra">' + htmlExtra(d, l, est) + '</div></div>';
 }
@@ -407,6 +417,7 @@ function htmlCtl(d, l) {
   return '<textarea data-v="' + esc(d.id) + '">' + esc(l.valor || '') + '</textarea>';
 }
 function htmlExtra(d, l, est) {
+  if (est === 'IMPOSIBLE') return '<div class="acc">Valor imposible' + (d.unidad === '%' ? ' (debe estar entre 0 y 100 %)' : '') + '. Revisa lo que escribiste.</div>';
   if (est !== 'FUERA DE RANGO') return '';
   return (d.accion ? '<div class="acc">→ ' + esc(d.accion) + '</div>' : '') +
     '<textarea data-nota="' + esc(d.id) + '" placeholder="Obligatorio: qué viste y qué hiciste">' + esc(l.nota || '') + '</textarea>' + htmlFoto(d.id, l.foto);
@@ -418,8 +429,8 @@ function htmlFoto(id, foto) {
 }
 function repintarPunto(id) {
   const d = def(id); const el = document.getElementById('p-' + id); if (!d || !el) return;
-  const l = S.bor.lect[id] || {}; const est = evaluar(d, l.valor, l.na);
-  el.className = 'punto ' + (est === 'FUERA DE RANGO' ? 'fuera' : (est === 'OK' || est === 'N/A') ? 'okp' : '');
+  const l = S.bor.lect[id] || {}; const est = estadoUI(d, l);
+  el.className = 'punto ' + (est === 'FUERA DE RANGO' || est === 'IMPOSIBLE' ? 'fuera' : (est === 'OK' || est === 'N/A') ? 'okp' : '');
   el.querySelector('.extra').innerHTML = htmlExtra(d, l, est);
 }
 function repintarCtl(id) {
@@ -429,19 +440,30 @@ function repintarCtl(id) {
 }
 function faltantes() {
   const pts = puntosDe(S.tarea.forms);
-  let vacios = 0, sinNota = 0, fuera = 0;
+  let vacios = 0, sinNota = 0, fuera = 0, malos = 0, primero = '';
   pts.forEach(d => {
-    const l = S.bor.lect[d.id] || {}; const est = evaluar(d, l.valor, l.na);
-    if (est === 'VACÍO') vacios++;
-    if (est === 'FUERA DE RANGO') { fuera++; if (!String(l.nota || '').trim()) sinNota++; }
+    const l = S.bor.lect[d.id] || {}; const est = estadoUI(d, l);
+    let falta = false;
+    if (est === 'VACÍO') { vacios++; falta = true; }
+    if (est === 'IMPOSIBLE') { malos++; falta = true; }
+    if (est === 'FUERA DE RANGO') { fuera++; if (!String(l.nota || '').trim()) { sinNota++; falta = true; } }
+    if (falta && !primero) primero = d.id;
   });
-  return { vacios, sinNota, fuera, total: pts.length };
+  return { vacios, sinNota, fuera, malos, primero, total: pts.length };
 }
 function pintarPie() {
   if ((S.vista !== 'tarea' && S.modo !== 'vigilancia') || !S.tarea || !S.tarea.forms.length) return;
   const f = faltantes();
-  const msg = f.vacios ? 'Faltan ' + f.vacios + ' de ' + f.total + ' lecturas (usa N/A si no aplica)' : f.sinNota ? 'Escribe una nota en ' + f.sinNota + (f.sinNota === 1 ? ' lectura fuera de rango' : ' lecturas fuera de rango') : '';
-  pie((msg ? '<div class="faltan">' + esc(msg) + '</div>' : '') + '<button class="btn ' + (f.fuera ? 'mal' : 'ok') + '" data-a="guardar"' + (msg ? ' disabled' : '') + '>' + (f.fuera ? 'Guardar con ' + f.fuera + (f.fuera === 1 ? ' falla' : ' fallas') : 'Guardar') + '</button>');
+  const msg = f.malos ? 'Corrige ' + f.malos + (f.malos === 1 ? ' valor imposible' : ' valores imposibles') : f.vacios ? 'Faltan ' + f.vacios + ' de ' + f.total + ' lecturas (usa N/A si no aplica)' : f.sinNota ? 'Escribe una nota en ' + f.sinNota + (f.sinNota === 1 ? ' lectura fuera de rango' : ' lecturas fuera de rango') : '';
+  pie((msg ? '<div class="faltan">' + esc(msg) + '</div>' : '') + '<button class="btn ' + (f.fuera ? 'mal' : 'ok') + (msg ? ' bloq' : '') + '" data-a="guardar">' + (msg ? 'Ir a lo que falta' : f.fuera ? 'Guardar con ' + f.fuera + (f.fuera === 1 ? ' falla' : ' fallas') : 'Guardar') + '</button>');
+}
+function irAFaltante() {
+  const f = faltantes(); const el = f.primero && document.getElementById('p-' + f.primero);
+  if (!el) return false;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('marca'); setTimeout(() => el.classList.remove('marca'), 2500);
+  const inp = el.querySelector('input:not([disabled]),textarea'); if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 400);
+  return true;
 }
 
 function vistaHallazgo() {
@@ -469,6 +491,18 @@ function vistaVigilancia() {
   pintarPie();
 }
 
+/* ---------- Historial (botón atrás del teléfono) ---------- */
+function marcarHistoria() { if (!history.state || !history.state.v) history.pushState({ v: 1 }, ''); }
+function volverALista() {
+  if (history.state && history.state.v) history.back();
+  else { S.vista = 'hoy'; render(); window.scrollTo(0, 0); }
+}
+window.addEventListener('popstate', () => {
+  if (ignorarPop) { ignorarPop = false; return; }
+  if (camStream) { cerrarCamara(true); return; }
+  if (S.vista !== 'hoy') { S.vista = 'hoy'; render(); window.scrollTo(0, 0); }
+});
+
 /* ---------- Acciones ---------- */
 async function guardarTarea() {
   const t = S.tarea; const b = S.bor;
@@ -487,7 +521,7 @@ async function guardarTarea() {
   S.bor = null; await db.del('borrador');
   S.pend = await db.count();
   if (S.modo === 'vigilancia') { app.innerHTML = '<div class="card"><h3>✓ Lectura guardada</h3><p>Gracias, ' + esc(persona) + '. Se envía en cuanto haya señal.</p><button class="btn s" data-a="otraVig">Capturar otra lectura</button></div>'; pie(''); pintarEstado(); }
-  else { S.vista = 'hoy'; render(); }
+  else { S.vista = 'hoy'; render(); if (history.state && history.state.v) history.back(); }
   toast(navigator.onLine ? 'Guardado. Enviando…' : 'Guardado en el teléfono. Se enviará al haber señal.');
   sincronizar();
 }
@@ -496,6 +530,7 @@ async function guardarHallazgo() {
   const envio = { id: uid(), tipo: 'hallazgo', persona: S.persona.nombre, h: S.persona.h, modo: '', fecha: hoyISO(), hora: horaAhora(), hallazgo: { equipo: b.equipo, descripcion: b.descripcion, prioridad: b.prioridad, foto: b.foto || '' }, app: VERSION };
   await db.put({ id: envio.id, creado: Date.now(), envio });
   S.bor = null; await db.del('borrador'); S.vista = 'hoy'; S.pend = await db.count(); render();
+  if (history.state && history.state.v) history.back();
   toast(navigator.onLine ? 'Reporte guardado. Enviando…' : 'Reporte guardado. Se enviará al haber señal.');
   sincronizar();
 }
@@ -524,10 +559,10 @@ document.addEventListener('click', async ev => {
   else if (a === 'abrir') {
     const t = S.cfg.tareas.find(x => x.id === el.dataset.id); if (!t) return;
     S.tarea = t; if (!S.bor || S.bor.tareaId !== t.id || S.bor.fecha !== hoyISO()) S.bor = nuevoBorrador(t);
-    S.vista = 'tarea'; guardarBorrador(); render(); window.scrollTo(0, 0);
+    S.vista = 'tarea'; marcarHistoria(); guardarBorrador(); render(); window.scrollTo(0, 0);
   }
-  else if (a === 'volver') { S.vista = 'hoy'; render(); window.scrollTo(0, 0); }
-  else if (a === 'hallazgo') { S.bor = { tipo: 'hallazgo', fecha: hoyISO(), equipo: '', descripcion: '', prioridad: '', foto: '' }; S.vista = 'hallazgo'; render(); window.scrollTo(0, 0); }
+  else if (a === 'volver') { volverALista(); }
+  else if (a === 'hallazgo') { S.bor = { tipo: 'hallazgo', fecha: hoyISO(), equipo: '', descripcion: '', prioridad: '', foto: '' }; S.vista = 'hallazgo'; marcarHistoria(); render(); window.scrollTo(0, 0); }
   else if (a === 'prio') { S.bor.prioridad = el.dataset.p; guardarBorrador(); render(); }
   else if (a === 'op') { const id = el.dataset.id; S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: el.dataset.o, na: el.dataset.o === 'N/A' }); guardarBorrador(); repintarCtl(id); pintarPie(); }
   else if (a === 'na') { const id = el.dataset.id; const l = S.bor.lect[id] || {}; S.bor.lect[id] = Object.assign({}, l, { na: !l.na }); guardarBorrador(); repintarCtl(id); pintarPie(); }
@@ -540,6 +575,7 @@ document.addEventListener('click', async ev => {
   }
   else if (a === 'guardar') {
     if (!S.tarea.forms.length && !String(S.bor.nota || '').trim()) { toast('Escribe qué pasó.'); return; }
+    if (S.tarea.forms.length && irAFaltante()) return;
     el.disabled = true; await guardarTarea();
   }
   else if (a === 'guardarH') { el.disabled = true; await guardarHallazgo(); }
@@ -547,6 +583,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'camara') { await guardarYa(); abrirCamara(el.dataset.id); }
   else if (a === 'camTomar') { tomarFoto(); }
   else if (a === 'camCancelar') { cerrarCamara(); }
+  else if (a === 'camLuz') { alternarLuz(el); }
 });
 
 document.addEventListener('input', ev => {
@@ -582,7 +619,7 @@ function asignarFoto(id, url) {
 
 /* Cámara integrada: la foto se toma dentro de la app, sin abrir la app de cámara
    (Android cierra el navegador por falta de memoria y se perdía la foto). */
-let camStream = null, camId = null;
+let camStream = null, camId = null, ignorarPop = false;
 async function abrirCamara(id) {
   camId = id;
   try {
@@ -593,11 +630,26 @@ async function abrirCamara(id) {
   }
   const v = document.querySelector('#cam video'); v.srcObject = camStream;
   $('#cam').style.display = 'block';
+  history.pushState({ v: 1, cam: 1 }, '');
+  const luz = document.querySelector('[data-a="camLuz"]'); luz.classList.remove('on'); luz.hidden = true;
   try { await v.play(); } catch (e) {}
+  try {
+    const track = camStream.getVideoTracks()[0];
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    if (caps.torch) luz.hidden = false;
+  } catch (e) {}
 }
-function cerrarCamara() {
+function cerrarCamara(desdeAtras) {
   if (camStream) camStream.getTracks().forEach(t => t.stop());
   camStream = null; $('#cam').style.display = 'none'; document.querySelector('#cam video').srcObject = null;
+  if (!desdeAtras && history.state && history.state.cam) { ignorarPop = true; history.back(); }
+}
+async function alternarLuz(btn) {
+  try {
+    const on = !btn.classList.contains('on');
+    await camStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] });
+    btn.classList.toggle('on', on);
+  } catch (e) { toast('Este teléfono no permite usar la linterna aquí.'); }
 }
 function tomarFoto() {
   const v = document.querySelector('#cam video');
@@ -649,8 +701,8 @@ document.addEventListener('visibilitychange', () => {
     if (v.fecha === hoyISO() && S.cfg && S.persona && S.bor) {
       if (v.vista === 'tarea' && S.bor.tareaId === v.tareaId) {
         const t = S.cfg.tareas.find(x => x.id === v.tareaId);
-        if (t) { S.tarea = t; S.vista = 'tarea'; }
-      } else if (v.vista === 'hallazgo' && S.bor.tipo === 'hallazgo') S.vista = 'hallazgo';
+        if (t) { S.tarea = t; S.vista = 'tarea'; marcarHistoria(); }
+      } else if (v.vista === 'hallazgo' && S.bor.tipo === 'hallazgo') { S.vista = 'hallazgo'; marcarHistoria(); }
     }
   } catch (e) {}
   render();
