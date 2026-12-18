@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el teléfono para que abra sin señal o con señal débil.
-const CACHE = 'amani-v1.4';
-const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'amani-v2.0';
+const ARCHIVOS = ['./', './index.html', './sup.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

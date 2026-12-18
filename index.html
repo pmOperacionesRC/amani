@@ -62,9 +62,6 @@
   .pin{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:10px auto}
   .pin button{min-height:64px;font:600 26px system-ui,sans-serif;border-radius:12px;border:2px solid #b9c3cc;background:#fff}
   .pinv{text-align:center;font-size:32px;letter-spacing:14px;min-height:44px}
-  .tabs{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
-  .tabs button{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:600 15px system-ui,sans-serif}
-  .tabs button.on{background:var(--azul);color:#fff}
   .aviso{background:var(--ambarC);color:#5a3b00;border-radius:12px;padding:12px;margin-bottom:10px;font-size:15px}
   .aviso.r{background:var(--rojoC);color:var(--rojo);font-weight:600}
   .pie{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linea);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:6}
@@ -79,6 +76,73 @@
   #cam .tomar{background:#fff;color:#111;flex:1.6}#cam .luz{flex:0 0 64px;background:rgba(60,60,60,.9);color:#fff;font-size:26px}#cam .luz.on{background:#f5c400;color:#111}#cam .cancelar{background:rgba(60,60,60,.9);color:#fff}
   .vacio{text-align:center;color:var(--gris);padding:30px 10px}
   .peq{font-size:14px;color:var(--gris)}
+
+  /* Supervisión */
+  body.ancho main{max-width:1500px}
+  .navsup{display:flex;gap:4px;margin-top:8px;overflow-x:auto}
+  .navsup button{flex:1;min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:600 14px system-ui,sans-serif;white-space:nowrap;padding:0 10px}
+  .navsup button.on{background:#fff;color:var(--azul)}
+  .ctlsup{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
+  .ctlsup select{font:inherit;font-size:15px;min-height:44px;border:2px solid #b9c3cc;border-radius:10px;padding:0 8px;background:#fff}
+  .ctlsup .btn{width:auto;flex:1;min-width:200px;margin:0}
+  .seg3{display:flex}.seg3 button{min-height:44px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:600 15px system-ui,sans-serif;padding:0 14px}
+  .seg3 button:first-child{border-radius:10px 0 0 10px}.seg3 button:last-child{border-radius:0 10px 10px 0}.seg3 button.on{background:var(--azul);color:#fff}
+  .navper{display:flex;align-items:center;gap:8px}.navper .seg{min-width:44px;min-height:44px}
+  .leyenda{font-size:13px;color:var(--gris);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px}
+  .leyenda .c{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:4px;border:1px solid #ccd}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chipg{background:#fff;border:1px solid var(--linea);border-radius:99px;padding:4px 10px;font-size:13px}
+  .rejilla{overflow:auto;background:#fff;border:1px solid var(--linea);border-radius:10px;max-height:72vh}
+  table.grid{border-collapse:separate;border-spacing:0;font-size:12px}
+  table.grid th,table.grid td{border-bottom:1px solid #edf0f3;border-right:1px solid #f3f5f7;padding:0}
+  table.grid thead th{position:sticky;top:0;background:#f7f9fb;z-index:2;font-weight:600;color:#334}
+  table.grid thead tr:nth-child(2) th{top:22px}
+  table.grid .eqcol{position:sticky;left:0;background:#fff;z-index:1;min-width:210px;max-width:260px;text-align:left;padding:4px 8px;font-size:12.5px}
+  table.grid thead .eqcol{z-index:3;background:#f7f9fb}
+  table.grid .pc{min-width:42px;text-align:center;font-size:12px;padding:0 4px}
+  table.grid .sc{min-width:20px;font-size:10.5px;text-align:center;height:22px}
+  table.grid.mes .sc,table.grid.sem .sc{min-width:34px}
+  table.grid.sem .sc{min-width:64px}
+  table.grid .mescab{text-align:left;padding-left:4px;font-size:11px;height:22px}
+  table.grid td{height:24px}
+  table.grid tr.grp td.pc,table.grid tr.grp .eqcol{background:#eef3f8}
+  table.grid th.hoycol{background:#1f3b57;color:#fff}
+  @media (max-width:600px){table.grid .eqcol{min-width:128px;max-width:150px;font-size:11px}.chipg{font-size:12px;padding:2px 8px}.ctlsup select{flex:1}}
+  .eqid{font-weight:700;color:var(--azul)}.norma{font-size:11px;color:var(--gris)}.sin{font-size:11px;color:#98a2ad}
+  .c-ok{background:#2e9e57}.c-par{background:#f2c14e}.c-mal{background:#d9534f}.c-fut{background:#e8eef4}.c-vacia{background:#fafbfc}
+  table.grid td[data-a]{cursor:pointer}
+  td.simb{text-align:center;font-weight:700;color:#fff;font-size:15px}td.simb.c-fut{color:#567}
+  #modal{display:none;position:fixed;inset:0;z-index:30}
+  .mfondo{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+  .mcaja{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;padding:16px;width:min(680px,94vw);max-height:86vh;overflow:auto}
+  .tdet{width:100%;border-collapse:collapse;font-size:14px}.tdet th,.tdet td{border-bottom:1px solid #eee;padding:6px;text-align:left;vertical-align:top}
+  tr.st-ok td:nth-child(3){color:var(--verde)}tr.st-falla td:nth-child(3),tr.st-no td:nth-child(3){color:var(--rojo);font-weight:600}
+  .tabs2{display:flex;gap:6px;margin-bottom:10px}.tabs2 button{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:600 15px system-ui,sans-serif}
+  .tabs2 button.on{background:var(--azul);color:#fff}
+  .card.hall.riesgo{border:2px solid var(--rojo)}
+  .btn.izq{text-align:left}
+  input[type=date]{font:inherit;font-size:18px;padding:8px 10px;border:2px solid #b9c3cc;border-radius:10px;min-height:48px;background:#fff}
+  select{font:inherit}
+  /* Reportes */
+  .doc{background:#fff;padding:18px;border:1px solid var(--linea);border-radius:8px;font-size:13px;color:#111}
+  .doc-h{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid var(--azul);padding-bottom:8px;margin-bottom:10px}
+  .doc-h h1{font-size:20px;margin:2px 0;color:var(--azul)}.doc-org{font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:.04em}
+  .doc-meta{font-size:12px;text-align:right;min-width:230px}.borr{color:var(--rojo);font-weight:700}
+  .doc h2{font-size:15px;margin:16px 0 6px;color:var(--azul)}
+  table.tdoc{border-collapse:collapse;width:100%;font-size:11.5px;margin-bottom:6px}
+  table.tdoc th,table.tdoc td{border:1px solid #b9c3cc;padding:3px 4px;text-align:center;vertical-align:top}
+  table.tdoc th{background:#eef3f8}table.tdoc td.izq{text-align:left}table.tdoc td.fuera{background:#f8d7d5;font-weight:700}
+  table.tdoc tr.reg td{font-size:10px;color:#445;background:#fafbfc}
+  table.tdoc.ficha th{text-align:left;width:16%}table.tdoc.ficha td{text-align:left}
+  .doc .rejilla{max-height:none;overflow:visible;border:0}
+  .firmas{display:flex;gap:40px;margin-top:40px;page-break-inside:avoid}.firmas>div{flex:1;text-align:center;font-size:12px}.firmas .linea{border-bottom:1px solid #111;height:40px;margin-bottom:4px}
+  @media print{
+    #top,#pie,#toast,#modal,.no-print{display:none !important}
+    body,html{background:#fff}main{padding:0 !important;max-width:none !important}
+    .doc{border:0;padding:0;font-size:10pt}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    table.grid .eqcol,table.grid thead th{position:static}
+    tr{page-break-inside:avoid}h2{page-break-after:avoid}
+  }
 </style>
 </head>
 <body>
@@ -87,9 +151,10 @@
 <div id="pie"></div>
 <div id="toast"></div>
 <div id="cam"><video playsinline muted autoplay></video><div class="bar"><button class="cancelar" data-a="camCancelar">Cancelar</button><button class="luz" data-a="camLuz" hidden>🔦</button><button class="tomar" data-a="camTomar">📷 Tomar foto</button></div></div>
+<script src="sup.js"></script>
 <script>
 'use strict';
-const VERSION = '1.4';
+const VERSION = '2.0';
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -101,11 +166,8 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString
 /* ---------- Parámetros del enlace de instalación ---------- */
 (function () {
   const qs = new URLSearchParams(location.search);
-  if (qs.get('api')) {
-    localStorage.setItem('amani.api', qs.get('api'));
-    localStorage.setItem('amani.modo', qs.get('modo') || '');
-    localStorage.setItem('amani.k', qs.get('k') || '');
-  }
+  if (qs.get('api')) localStorage.setItem('amani.api', qs.get('api'));
+  ['amani.modo', 'amani.k', 'amani.vig'].forEach(k => localStorage.removeItem(k)); // restos del perfil de vigilancia
   if (location.search) history.replaceState(null, '', location.pathname);
 })();
 
@@ -187,9 +249,7 @@ const estadoUI = (d, l) => imposible(d, l) ? 'IMPOSIBLE' : evaluar(d, l.valor, l
 /* ---------- Estado ---------- */
 const S = {
   api: localStorage.getItem('amani.api') || '',
-  modo: localStorage.getItem('amani.modo') || '',
-  k: localStorage.getItem('amani.k') || '',
-  cfg: null, cfgFecha: 0, persona: null, vista: 'hoy', filtro: 'Todas',
+  cfg: null, cfgFecha: 0, persona: null, vista: 'hoy',
   tarea: null, bor: null, hechas: {}, pend: 0, ultimo: '', error: '', fecha: hoyISO()
 };
 const NOM_REG = { 'R-01': 'R-01 · Hidráulico', 'R-02': 'R-02 · Seguridad diaria', 'R-03': 'R-03 · Pruebas de emergencia', 'R-04': 'R-04 · Amperaje de bombas', 'R-05': 'R-05 · Extintores', 'R-06': 'R-06 · Gabinetes y válvulas', 'R-07': 'R-07 · Subestación y tableros', 'ANX': 'Bitácora de albercas' };
@@ -225,6 +285,7 @@ async function sincronizar() {
       try { r = await pedir(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'enviar', envio: it.envio }) }, 45000); }
       catch (e) { S.error = 'sin-senal'; break; }
       if (r && r.ok) { await db.rm(it.id); S.ultimo = horaAhora(); S.error = ''; }
+      else if (r && r.permanente) { await db.rm(it.id); toast('No se guardó un registro: ' + r.error); }
       else { it.intentos = (it.intentos || 0) + 1; it.error = (r && r.error) || 'Error'; await db.put(it); S.error = it.error; }
     }
     if (!S.error && Date.now() - S.cfgFecha > 10 * 60000) await refrescarConfig();
@@ -279,7 +340,8 @@ function fechaLarga() { const t = new Date().toLocaleDateString('es-MX', { weekd
 
 /* ---------- Encabezado y pie ---------- */
 function header(titulo, sub, derecha) {
-  $('#hdr').innerHTML = '<div class="fila"><div><h1>' + esc(titulo) + '</h1><div class="sub">' + esc(sub || '') + '</div></div>' + (derecha || '') + '</div>';
+  const nav = S.persona && S.cfg && esSupervisor() && ['hoy'].concat(VISTAS_SUP).indexOf(S.vista) >= 0 ? navSup() : '';
+  $('#hdr').innerHTML = '<div class="fila"><div><h1>' + esc(titulo) + '</h1><div class="sub">' + esc(sub || '') + '</div></div>' + (derecha || '') + '</div>' + nav;
 }
 function pie(html) { $('#pie').innerHTML = html ? '<div class="pie"><div class="in">' + html + '</div></div>' : ''; }
 
@@ -289,10 +351,19 @@ function render() {
   recordarVista();
   if (!S.api) return vistaSinApi();
   if (!S.cfg) return vistaSinConfig();
-  if (S.modo === 'vigilancia') return vistaVigilancia();
   if (!S.persona) return vistaLogin();
   if (S.vista === 'tarea' && S.tarea) return vistaTarea();
   if (S.vista === 'hallazgo') return vistaHallazgo();
+  if (esSupervisor()) {
+    if (S.vista === 'cumpl') return vistaCumpl();
+    if (S.vista === 'correc') return vistaCorrec();
+    if (S.vista === 'serv') return vistaServ();
+    if (S.vista === 'repo') return vistaRepo();
+    if (S.vista === 'cierre' && S.bor) return vistaCierre();
+    if (S.vista === 'servNuevo' && S.bor) return vistaServNuevo();
+    if (S.vista === 'doc') return vistaDoc();
+  }
+  cuerpoAncho(false);
   return vistaHoy();
 }
 
@@ -313,7 +384,7 @@ function vistaLogin() {
   header(S.cfg.condominio, 'Bitácora de mantenimiento');
   pie('');
   if (!pinPersona) {
-    const ps = S.cfg.personal.filter(p => p.rol !== 'Vigilancia');
+    const ps = S.cfg.personal;
     app.innerHTML = '<h2>¿Quién eres?</h2>' + ps.map((p, i) => '<button class="btn s" data-a="persona" data-i="' + i + '">' + esc(p.nombre) + '</button>').join('');
     return;
   }
@@ -323,35 +394,29 @@ function vistaLogin() {
 }
 
 function estadoTarea(t) { return S.hechas[t.id]; }
+const esMia = t => !!t && !!S.persona && t.resp === S.persona.rol;
+const misTareas = fecha => tareasDelDia(fecha, S.cfg.tareas, S.cfg.lunes1).filter(esMia);
 function vistaHoy() {
   const fecha = hoyISO();
   const rol = S.persona.rol;
   header(S.cfg.condominio + ' · ' + S.persona.nombre, fechaLarga(), '<button class="linkbtn" data-a="salir">Salir</button>');
-  let lista = tareasDelDia(fecha, S.cfg.tareas, S.cfg.lunes1);
-  let tabs = '';
-  if (rol === 'PM') {
-    const opciones = ['Todas', 'Op1', 'Op2', 'Vigilancia'];
-    tabs = '<div class="tabs">' + opciones.map(o => '<button class="' + (S.filtro === o ? 'on' : '') + '" data-a="filtro" data-f="' + o + '">' + o + '</button>').join('') + '</div>';
-    if (S.filtro !== 'Todas') lista = lista.filter(t => t.resp === S.filtro);
-  } else {
-    lista = lista.filter(t => t.resp === rol);
-  }
+  // Cada perfil ve únicamente sus propias tareas.
+  const lista = misTareas(fecha);
   const ahora = horaAhora();
   let html = '';
   if (S.bor && S.bor.fecha === fecha && S.bor.tareaId) {
     const t = S.cfg.tareas.find(x => x.id === S.bor.tareaId);
-    if (t) html += '<div class="aviso">Tienes una captura sin terminar: <b>' + esc(t.nombre) + '</b>. <button class="btn s" data-a="abrir" data-id="' + t.id + '">Continuar</button></div>';
+    if (esMia(t)) html += '<div class="aviso">Tienes una captura sin terminar: <b>' + esc(t.nombre) + '</b>. <button class="btn s" data-a="abrir" data-id="' + t.id + '">Continuar</button></div>';
   }
-  html += tabs;
   const hechas = lista.filter(estadoTarea).length;
   html += '<p class="peq" style="margin:4px">' + hechas + ' de ' + lista.length + ' tareas registradas hoy</p>';
-  if (!lista.length) html += '<div class="vacio">No hay tareas programadas para hoy.</div>';
+  if (!lista.length) html += '<div class="vacio">No tienes tareas programadas para hoy.<br>Si encuentras algo, usa «Reportar falla o hallazgo».</div>';
   html += lista.map(t => {
     const e = estadoTarea(t);
     const cls = e ? (e.res === 'Con falla' ? 'falla' : e.res === 'No realizada' ? 'nohecha' : 'hecha') : '';
     const chips = (t.forms.length ? [...new Set(t.forms.map(f => f.split(':')[0]))].map(r => '<span class="chip">' + esc(r === 'ANX' ? 'Albercas' : r) + '</span>').join('') : '<span class="chip">Sin formato</span>') +
       (e ? '<span class="chip ' + (cls === 'hecha' ? 'v' : cls === 'falla' ? 'r' : '') + '">' + esc(e.res) + ' ' + esc(e.hora) + '</span>' : (t.hora < ahora ? '<span class="chip a">Pendiente</span>' : '')) +
-      (rol === 'PM' ? '<span class="chip">' + esc(t.resp) + '</span>' : '');
+      '';
     return '<button class="card tarea ' + cls + '" data-a="abrir" data-id="' + t.id + '"><div class="h">' + esc(t.hora) + '</div><div><div class="n">' + esc(t.nombre) + '</div><div class="m">' + (t.dur ? t.dur + ' min' : '') + '</div>' + chips + '</div></button>';
   }).join('');
   html += '<p class="peq" style="text-align:center;margin-top:18px">Abre la app con señal al iniciar el día. Lo que captures sin señal se guarda en el teléfono.<br>App ' + VERSION + ' · datos del ' + esc((S.cfg.generado || '').replace('T', ' ').slice(0, 16)) + '</p>';
@@ -452,7 +517,7 @@ function faltantes() {
   return { vacios, sinNota, fuera, malos, primero, total: pts.length };
 }
 function pintarPie() {
-  if ((S.vista !== 'tarea' && S.modo !== 'vigilancia') || !S.tarea || !S.tarea.forms.length) return;
+  if (S.vista !== 'tarea' || !S.tarea || !S.tarea.forms.length) return;
   const f = faltantes();
   const msg = f.malos ? 'Corrige ' + f.malos + (f.malos === 1 ? ' valor imposible' : ' valores imposibles') : f.vacios ? 'Faltan ' + f.vacios + ' de ' + f.total + ' lecturas (usa N/A si no aplica)' : f.sinNota ? 'Escribe una nota en ' + f.sinNota + (f.sinNota === 1 ? ' lectura fuera de rango' : ' lecturas fuera de rango') : '';
   pie((msg ? '<div class="faltan">' + esc(msg) + '</div>' : '') + '<button class="btn ' + (f.fuera ? 'mal' : 'ok') + (msg ? ' bloq' : '') + '" data-a="guardar">' + (msg ? 'Ir a lo que falta' : f.fuera ? 'Guardar con ' + f.fuera + (f.fuera === 1 ? ' falla' : ' fallas') : 'Guardar') + '</button>');
@@ -471,36 +536,25 @@ function vistaHallazgo() {
   const h = S.bor;
   const pr = ['Riesgo inmediato', 'Alta', 'Normal'];
   app.innerHTML = (h.prioridad === 'Riesgo inmediato' ? '<div class="aviso r">Si es olor a gas, alarma contra incendio, o una planta o bomba que no arranca: avisa al PM por teléfono AHORA. Si no hay señal, sal del cuarto para llamar. Este reporte se enviará solo al recuperar señal.</div>' : '') +
-    '<div class="card"><h3>Equipo o ubicación</h3><input type="text" style="width:100%" data-h="equipo" value="' + esc(h.equipo || '') + '" placeholder="Ej. PE-013 motobomba, azotea, piso 7"></div>' +
+    '<div class="card"><h3>Equipo o ubicación</h3><input type="text" list="listaEq" style="width:100%" data-h="equipo" value="' + esc(h.equipo || '') + '" placeholder="Escribe o elige: PE-013 motobomba, azotea, piso 7"><datalist id="listaEq">' + (S.cfg.equipos || []).map(e => '<option value="' + esc(e.id + ' · ' + e.nombre) + '">').join('') + '</datalist></div>' +
     '<div class="card"><h3>¿Qué encontraste?</h3><textarea data-h="descripcion">' + esc(h.descripcion || '') + '</textarea>' + htmlFoto('_h', h.foto) + '</div>' +
     '<div class="card"><h3>Prioridad</h3><div class="ctl">' + pr.map(p => '<button class="seg ' + (h.prioridad === p ? 'on ' : '') + (p === 'Riesgo inmediato' ? 'malo' : '') + '" data-a="prio" data-p="' + p + '">' + p + '</button>').join('') + '</div></div>';
   const listo = String(h.equipo || '').trim() && String(h.descripcion || '').trim() && h.prioridad;
   pie('<button class="btn mal" data-a="guardarH"' + (listo ? '' : ' disabled') + '>Enviar reporte</button>');
 }
 
-function vistaVigilancia() {
-  const t = S.cfg.tareas.find(x => x.resp === 'Vigilancia') || { id: 'VIG', nombre: 'Segunda lectura de alberca', hora: '', dur: 0, forms: ['ANX:SL'], instr: '' };
-  S.tarea = t;
-  if (!S.bor || S.bor.tareaId !== t.id || S.bor.fecha !== hoyISO()) S.bor = nuevoBorrador(t);
-  const nombre = localStorage.getItem('amani.vig') || '';
-  header('Vigilancia · ' + S.cfg.condominio, t.nombre);
-  let html = '<div class="card"><h3>Tu nombre</h3><input type="text" style="width:100%" id="vnom" value="' + esc(nombre) + '"></div>';
-  html += puntosDe(t.forms).map(htmlPunto).join('');
-  html += '<p class="peq">Si el pH o el cloro salen de rango, la app te pide una nota y avisa al PM.</p>';
-  app.innerHTML = html;
-  pintarPie();
-}
 
 /* ---------- Historial (botón atrás del teléfono) ---------- */
 function marcarHistoria() { if (!history.state || !history.state.v) history.pushState({ v: 1 }, ''); }
 function volverALista() {
   if (history.state && history.state.v) history.back();
-  else { S.vista = 'hoy'; render(); window.scrollTo(0, 0); }
+  else { S.vista = S.padre || 'hoy'; S.padre = null; render(); window.scrollTo(0, 0); }
 }
 window.addEventListener('popstate', () => {
   if (ignorarPop) { ignorarPop = false; return; }
   if (camStream) { cerrarCamara(true); return; }
-  if (S.vista !== 'hoy') { S.vista = 'hoy'; render(); window.scrollTo(0, 0); }
+  const m = document.getElementById('modal'); if (m && m.style.display === 'block') { m.style.display = 'none'; }
+  if (['hoy'].concat(VISTAS_SUP).indexOf(S.vista) < 0) { S.vista = S.padre || 'hoy'; S.padre = null; render(); window.scrollTo(0, 0); }
 });
 
 /* ---------- Acciones ---------- */
@@ -509,25 +563,20 @@ async function guardarTarea() {
   const lect = puntosDe(t.forms).map(d => { const l = b.lect[d.id] || {}; return { id: d.id, valor: l.na ? '' : (l.valor === undefined ? '' : l.valor), na: !!l.na, nota: l.nota || '', foto: l.foto || '' }; });
   const fuera = puntosDe(t.forms).some(d => { const l = b.lect[d.id] || {}; return evaluar(d, l.valor, l.na) === 'FUERA DE RANGO'; });
   const res = t.forms.length ? (fuera ? 'Con falla' : 'Realizada') : b.res;
-  let persona, h = '';
-  if (S.modo === 'vigilancia') {
-    persona = ($('#vnom') && $('#vnom').value.trim()) || 'Vigilancia';
-    localStorage.setItem('amani.vig', persona);
-  } else { persona = S.persona.nombre; h = S.persona.h; }
-  const envio = { id: uid(), tipo: 'tarea', persona, h, modo: S.modo, k: S.k, fecha: hoyISO(), hora: horaAhora(), tareaId: t.id, tareaNombre: t.nombre, resultado: res, nota: b.nota || '', foto: b.foto || '', lecturas: lect, app: VERSION };
+  const persona = S.persona.nombre, h = S.persona.h;
+  const envio = { id: uid(), tipo: 'tarea', persona, h, fecha: hoyISO(), hora: horaAhora(), tareaId: t.id, tareaNombre: t.nombre, resultado: res, nota: b.nota || '', foto: b.foto || '', lecturas: lect, app: VERSION };
   await db.put({ id: envio.id, creado: Date.now(), envio });
   S.hechas[t.id] = { res, hora: envio.hora };
   await db.set('hechas:' + hoyISO(), S.hechas);
   S.bor = null; await db.del('borrador');
   S.pend = await db.count();
-  if (S.modo === 'vigilancia') { app.innerHTML = '<div class="card"><h3>✓ Lectura guardada</h3><p>Gracias, ' + esc(persona) + '. Se envía en cuanto haya señal.</p><button class="btn s" data-a="otraVig">Capturar otra lectura</button></div>'; pie(''); pintarEstado(); }
-  else { S.vista = 'hoy'; render(); if (history.state && history.state.v) history.back(); }
+  S.vista = 'hoy'; render(); if (history.state && history.state.v) history.back();
   toast(navigator.onLine ? 'Guardado. Enviando…' : 'Guardado en el teléfono. Se enviará al haber señal.');
   sincronizar();
 }
 async function guardarHallazgo() {
   const b = S.bor;
-  const envio = { id: uid(), tipo: 'hallazgo', persona: S.persona.nombre, h: S.persona.h, modo: '', fecha: hoyISO(), hora: horaAhora(), hallazgo: { equipo: b.equipo, descripcion: b.descripcion, prioridad: b.prioridad, foto: b.foto || '' }, app: VERSION };
+  const envio = { id: uid(), tipo: 'hallazgo', persona: S.persona.nombre, h: S.persona.h, fecha: hoyISO(), hora: horaAhora(), hallazgo: { equipo: b.equipo, eq: ((S.cfg.equipos || []).find(e => String(b.equipo || '').indexOf(e.id + ' · ') === 0) || {}).id || '', descripcion: b.descripcion, prioridad: b.prioridad, foto: b.foto || '' }, app: VERSION };
   await db.put({ id: envio.id, creado: Date.now(), envio });
   S.bor = null; await db.del('borrador'); S.vista = 'hoy'; S.pend = await db.count(); render();
   if (history.state && history.state.v) history.back();
@@ -540,34 +589,34 @@ document.addEventListener('click', async ev => {
   if (ev.target.matches('#cam video')) { tomarFoto(); return; }
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
   const a = el.dataset.a;
-  if (a === 'enlace') { try { const u = new URL($('#enl').value.trim()); const api = u.searchParams.get('api'); if (!api) throw 0; localStorage.setItem('amani.api', api); localStorage.setItem('amani.modo', u.searchParams.get('modo') || ''); localStorage.setItem('amani.k', u.searchParams.get('k') || ''); location.reload(); } catch (e) { toast('Ese enlace no es el de instalación.'); } }
+  if (esSupervisor() && await accionSup(a, el)) return;
+  if (a === 'enlace') { try { const u = new URL($('#enl').value.trim()); let api = u.searchParams.get('api'); if (!api && /script\.google\.com\/.+\/exec$/.test(u.href)) api = u.href; if (!api) throw 0; localStorage.setItem('amani.api', api); location.reload(); } catch (e) { toast('Ese enlace no es el de instalación.'); } }
   else if (a === 'reintentar') { toast('Conectando…'); if (await refrescarConfig()) render(); else toast('Sin conexión. Busca señal e intenta de nuevo.'); }
-  else if (a === 'persona') { pinPersona = S.cfg.personal.filter(p => p.rol !== 'Vigilancia')[+el.dataset.i]; pinTmp = ''; render(); }
+  else if (a === 'persona') { pinPersona = S.cfg.personal[+el.dataset.i]; pinTmp = ''; render(); }
   else if (a === 'otraPersona') { pinPersona = null; pinTmp = ''; render(); }
   else if (a === 'pin') {
     const k = el.dataset.k;
     if (k === '←') pinTmp = pinTmp.slice(0, -1);
     else if (k === 'OK') {
       const h = await sha256(S.cfg.sal + ':' + pinTmp);
-      if (h === pinPersona.h) { S.persona = pinPersona; await db.set('persona', S.persona); pinPersona = null; pinTmp = ''; S.vista = 'hoy'; render(); return; }
+      if (h === pinPersona.h) { S.persona = pinPersona; await db.set('persona', S.persona); pinPersona = null; pinTmp = ''; S.vista = esSupervisor() ? 'cumpl' : 'hoy'; render(); return; }
       toast('PIN incorrecto'); pinTmp = '';
     } else if (pinTmp.length < 8) pinTmp += k;
     render();
   }
   else if (a === 'salir') { if (confirm('¿Cerrar sesión de ' + S.persona.nombre + '?')) { S.persona = null; await db.del('persona'); render(); } }
-  else if (a === 'filtro') { S.filtro = el.dataset.f; render(); }
   else if (a === 'abrir') {
-    const t = S.cfg.tareas.find(x => x.id === el.dataset.id); if (!t) return;
+    const t = S.cfg.tareas.find(x => x.id === el.dataset.id); if (!esMia(t)) return;
     S.tarea = t; if (!S.bor || S.bor.tareaId !== t.id || S.bor.fecha !== hoyISO()) S.bor = nuevoBorrador(t);
-    S.vista = 'tarea'; marcarHistoria(); guardarBorrador(); render(); window.scrollTo(0, 0);
+    S.padre = 'hoy'; S.vista = 'tarea'; marcarHistoria(); guardarBorrador(); render(); window.scrollTo(0, 0);
   }
   else if (a === 'volver') { volverALista(); }
-  else if (a === 'hallazgo') { S.bor = { tipo: 'hallazgo', fecha: hoyISO(), equipo: '', descripcion: '', prioridad: '', foto: '' }; S.vista = 'hallazgo'; marcarHistoria(); render(); window.scrollTo(0, 0); }
+  else if (a === 'hallazgo') { S.bor = { tipo: 'hallazgo', fecha: hoyISO(), equipo: '', descripcion: '', prioridad: '', foto: '' }; S.padre = S.vista; S.vista = 'hallazgo'; marcarHistoria(); render(); window.scrollTo(0, 0); }
   else if (a === 'prio') { S.bor.prioridad = el.dataset.p; guardarBorrador(); render(); }
   else if (a === 'op') { const id = el.dataset.id; S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: el.dataset.o, na: el.dataset.o === 'N/A' }); guardarBorrador(); repintarCtl(id); pintarPie(); }
   else if (a === 'na') { const id = el.dataset.id; const l = S.bor.lect[id] || {}; S.bor.lect[id] = Object.assign({}, l, { na: !l.na }); guardarBorrador(); repintarCtl(id); pintarPie(); }
   else if (a === 'ahora') { const id = el.dataset.id; S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: horaAhora(), na: false }); guardarBorrador(); repintarCtl(id); pintarPie(); }
-  else if (a === 'quitarFoto') { const id = el.dataset.id; if (id === '_t' && document.getElementById('fotoG')) { S.bor.foto = ''; document.getElementById('fotoG').innerHTML = htmlFoto('_t', ''); } else if (id === '_t') { S.bor.foto = ''; render(); } else if (id === '_h') { S.bor.foto = ''; render(); } else { S.bor.lect[id].foto = ''; repintarPunto(id); } guardarBorrador(); }
+  else if (a === 'quitarFoto') { const id = el.dataset.id; if (id === '_t' && document.getElementById('fotoG')) { S.bor.foto = ''; document.getElementById('fotoG').innerHTML = htmlFoto('_t', ''); } else if (['_t', '_h', '_c', '_s'].indexOf(id) >= 0) { S.bor.foto = ''; if (S.bor.evidNombre) S.bor.evidNombre = ''; render(); } else { S.bor.lect[id].foto = ''; repintarPunto(id); } guardarBorrador(); }
   else if (a === 'res') {
     S.bor.res = el.dataset.r; guardarBorrador();
     if (S.bor.res === 'Realizada') { await guardarTarea(); return; }
@@ -579,7 +628,6 @@ document.addEventListener('click', async ev => {
     el.disabled = true; await guardarTarea();
   }
   else if (a === 'guardarH') { el.disabled = true; await guardarHallazgo(); }
-  else if (a === 'otraVig') { S.bor = null; render(); }
   else if (a === 'camara') { await guardarYa(); abrirCamara(el.dataset.id); }
   else if (a === 'camTomar') { tomarFoto(); }
   else if (a === 'camCancelar') { cerrarCamara(); }
@@ -588,6 +636,7 @@ document.addEventListener('click', async ev => {
 
 document.addEventListener('input', ev => {
   const el = ev.target;
+  if (esSupervisor() && entradaSup(el)) return;
   if (!S.bor) return;
   if (el.dataset.v) {
     const id = el.dataset.v; S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { valor: el.value.trim(), na: false });
@@ -612,7 +661,7 @@ document.addEventListener('input', ev => {
 function asignarFoto(id, url) {
   if (!S.bor) return;
   if (id === '_t' && document.getElementById('fotoG')) { S.bor.foto = url; document.getElementById('fotoG').innerHTML = htmlFoto('_t', url); }
-  else if (id === '_t' || id === '_h') { S.bor.foto = url; render(); }
+  else if (['_t', '_h', '_c', '_s'].indexOf(id) >= 0) { S.bor.foto = url; render(); }
   else { S.bor.lect[id] = Object.assign({}, S.bor.lect[id], { foto: url }); repintarPunto(id); }
   db.set('borrador', S.bor);
 }
@@ -663,6 +712,8 @@ function tomarFoto() {
 
 document.addEventListener('change', async ev => {
   const el = ev.target;
+  if (el.dataset.pdf && esSupervisor()) { await pdfSup(el); return; }
+  if ((el.dataset.sup || el.dataset.rep) && esSupervisor()) { entradaSup(el); return; }
   if (!el.dataset.foto || !el.files || !el.files[0]) return;
   const id = el.dataset.foto;
   try {
@@ -701,7 +752,7 @@ document.addEventListener('visibilitychange', () => {
     if (v.fecha === hoyISO() && S.cfg && S.persona && S.bor) {
       if (v.vista === 'tarea' && S.bor.tareaId === v.tareaId) {
         const t = S.cfg.tareas.find(x => x.id === v.tareaId);
-        if (t) { S.tarea = t; S.vista = 'tarea'; marcarHistoria(); }
+        if (esMia(t)) { S.tarea = t; S.vista = 'tarea'; marcarHistoria(); }
       } else if (v.vista === 'hallazgo' && S.bor.tipo === 'hallazgo') { S.vista = 'hallazgo'; marcarHistoria(); }
     }
   } catch (e) {}
